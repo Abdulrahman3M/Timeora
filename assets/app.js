@@ -25,8 +25,7 @@ const popular=[
  ['Cairo','EG','Africa/Cairo',30.04,31.24,'','القاهرة']]
 const device=Intl.DateTimeFormat().resolvedOptions().timeZone
 const zoneCity=z=>[z.split('/').pop().replaceAll('_',' '),'',z,null,null]
-const here=popular.find(c=>c[2]===device)||zoneCity(device)
-const state={cities:[here,...[popular[8],popular[3],popular[2],popular[10]].filter(c=>c!==here)],ar:navigator.language.startsWith('ar'),theme:0,sort:0,slider:0,start:9,end:17,details:[true,false,true,true,true],...JSON.parse(Native.load())}
+const state={cities:[],home:null,mil:false,compact:false,lang:'auto',theme:0,sort:0,slider:0,start:9,end:17,details:[true,false,true,true,true],...JSON.parse(Native.load())}
 const languages={auto:'Auto',ar:'العربية',zh:'简体中文',en:'English',fr:'Français',de:'Deutsch',id:'Bahasa Indonesia',it:'Italiano',ja:'日本語',ko:'한국어',pt:'Português',ru:'Русский',es:'Español',tg:'Тоҷикӣ',tr:'Türkçe',uk:'Українська',uz:'O‘zbekcha'}
 let locale=state.lang&&state.lang!=='auto'?state.lang:navigator.language.split('-')[0]
 state.ar=locale==='ar'
@@ -41,7 +40,7 @@ const name=c=>String(state.ar&&c[6]?c[6]:c[0])
 const flag=c=>c[1]?Array.from(c[1],l=>String.fromCodePoint(127397+l.charCodeAt(0))).join('')+' ':''
 const regions=['en','ar',locale].map(lang=>new Intl.DisplayNames([lang],{type:'region'}))
 const country=c=>c[1]?regions[2].of(c[1]):c[2]
-const desc=c=>[c[5]!==c[0]?c[5]:'',country(c)].filter(Boolean).join(', ')
+const desc=c=>String(c[7]).startsWith('tz:')?c[5]+' · UTC'+difference(offset(instant,c[2])):[c[5]!==c[0]?c[5]:'',country(c)].filter(Boolean).join(', ')
 let page='home',instant=Date.now(),live=true,actions=[],timer,items=[],catalog,results=[],drag=false
 function notify(s){$('#toast').textContent=s;clearTimeout(timer);timer=setTimeout(()=>$('#toast').textContent='',2700)}
 function closeSheet(){overlay.hidden=true}
@@ -267,11 +266,15 @@ function showResults(list){
   return '<button class="item result" onclick="pick('+i+')"><span><b>'+flag(c)+esc(name(c))+(added?' <strong class="accent">✓ '+L('Added','مضافة')+'</strong>':'')+'</b><small>'+esc(desc(c))+'</small></span><time>'+clock(instant,c[2])+'</time></button>'
  }).join('')
 }
-let wait,typed
+let wait,typed,askedLocation=false
 function addPage(){
  main.innerHTML='<div class="search"><input type="search" id="query" autocomplete="off" placeholder="'+L('City, country, time zone, or 3pm','مدينة أو دولة أو منطقة زمنية أو 3pm')+'"></div><div id="results"></div>'
  $('#query').oninput=()=>{clearTimeout(wait);wait=setTimeout(search,200)}
  search()
+ if(!state.home&&(Native.allowed()||!askedLocation)){
+  askedLocation=true
+  Native.detect()
+ }
 }
 function search(){
  if(page!=='add')return
@@ -281,13 +284,14 @@ function search(){
  const match=q.match(/^(\d{1,2})(?::([0-5]\d))?\s*(am|pm)?$/i)
  if(match&&+match[1]<(match[3]?13:24)&&(!match[3]||+match[1])){
   typed=(match[3]?+match[1]%12+(/pm/i.test(q)?12:0):+match[1])*60+Number(match[2]||0)
-  html='<h3>'+L('Set time in','ضبط الوقت في')+'</h3>'+showResults(state.cities.length?state.cities:[here])
+  html='<h3>'+L('Set time in','ضبط الوقت في')+'</h3>'+showResults(state.cities.length?state.cities:[detected||state.home||zoneCity(localZone())])
  }else if(!k){
-  html='<h3>'+L('Your time zone','منطقتك الزمنية')+'</h3>'+showResults([here])+'<h3>'+L('Popular places','أماكن شائعة')+'</h3>'+showResults(popular.filter(c=>c!==here))
+  html=localRows()+'<button class="item accent" onclick="allZones()">'+T(9)+'  ›</button><h3>'+L('Popular places','أماكن شائعة')+'</h3>'+showResults(popular.filter(c=>!results.some(r=>same(c,r))))
  }else{
   const countries=(data()?.[1]||[]).filter(code=>[code,...regions.map(r=>r.of(code))].some(s=>normalize(s).startsWith(k)))
-  const aliases={est:'America/New_York',edt:'America/New_York',pst:'America/Los_Angeles',pdt:'America/Los_Angeles',gst:'Asia/Dubai',ist:'Asia/Kolkata',gmt:'UTC',cet:'Europe/Paris',cst:'America/Chicago',bst:'Europe/London'}
-  const found=zones.filter(z=>normalize(z).includes(k)||z===aliases[k]).slice(0,10).map(zoneCity)
+  const aliases=zoneList.filter(c=>normalize(c[0])===k||normalize(c[5]).includes(k)).filter(c=>known(c[2]))
+  if(k==='pst'||k==='pdt')aliases.push(zoneList.find(c=>c[0]==='PT'))
+  const found=aliases.concat(zones.filter(z=>normalize(z).includes(k)&&z!=='UTC').slice(0,10).map(zoneCity))
   if(k.length>=2){
    const rows=readBlock(k).filter(c=>c[8].some(n=>n.startsWith(k)))
    const exact=rows.filter(c=>c[8].includes(k))
@@ -296,9 +300,9 @@ function search(){
    if(top)html+='<h3>'+esc(country(['',top]))+'</h3>'+showResults(readBlock('@'+top).filter(c=>known(c[2])).slice(0,15))
    else if(countries.length&&k.length>2)html+=countries.slice(0,4).map(code=>'<button class="item accent" onclick="countrySearch(\''+code+'\')">'+flag(['',code])+esc(country(['',code]))+'</button>').join('')
    const zoneRows=showResults(found)
-   if(found.length&&(aliases[k]||q.includes('/')||k==='utc'))html+=zoneRows
+   if(aliases.length||q.includes('/'))html+=zoneRows
    html+=showResults(cities.slice(0,Math.max(100,exact.length)))
-   if(!aliases[k]&&!q.includes('/')&&k!=='utc')html+=zoneRows
+   if(!aliases.length&&!q.includes('/'))html+=zoneRows
    if(cities.length>100)html+='<p>'+L('Type more letters to narrow the list.','اكتب المزيد لتحديد النتائج.')+'</p>'
   }else html+='<p>'+L('Enter at least two letters for city search.','أدخل حرفين على الأقل للبحث عن مدينة.')+'</p>'
   if(!html)html='<p>'+L('No matches. Try a different spelling.','لا توجد نتائج. جرب تهجئة أخرى.')+'</p>'
@@ -309,7 +313,9 @@ function search(){
 function countrySearch(code){$('#query').value=country(['',code]);search()}
 function pick(i){
  const c=results[i]
- if(!state.cities.some(x=>same(x,c))){state.cities.push(c.slice(0,8));save()}
+ if(c[1]&&c[2]===localZone()&&(state.home||!Native.allowed()||!detected)){state.home=c.slice(0,8);detected=null}
+ if(!state.cities.some(x=>same(x,c)))state.cities.push(c.slice(0,8))
+ save()
  if(typed!=null){
   const d=new Date(local(instant,c[2]));applyWall(d.setUTCHours(0,typed),c[2])
  }else go('home')
