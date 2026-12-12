@@ -1,0 +1,6 @@
+Work-Space/
+signing/
+*.apk
+*.p12
+*.jks
+*.keystore
