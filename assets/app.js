@@ -27,10 +27,16 @@ const device=Intl.DateTimeFormat().resolvedOptions().timeZone
 const zoneCity=z=>[z.split('/').pop().replaceAll('_',' '),'',z,null,null]
 const here=popular.find(c=>c[2]===device)||zoneCity(device)
 const state={cities:[here,...[popular[8],popular[3],popular[2],popular[10]].filter(c=>c!==here)],ar:navigator.language.startsWith('ar'),theme:0,sort:0,slider:0,start:9,end:17,details:[true,false,true,true,true],...JSON.parse(Native.load())}
-const languages={auto:'Auto',en:'English',ar:'العربية',es:'Español',fr:'Français',de:'Deutsch',pt:'Português'}
+const languages={auto:'Auto',ar:'العربية',zh:'简体中文',en:'English',fr:'Français',de:'Deutsch',id:'Bahasa Indonesia',it:'Italiano',ja:'日本語',ko:'한국어',pt:'Português',ru:'Русский',es:'Español',tg:'Тоҷикӣ',tr:'Türkçe',uk:'Українська',uz:'O‘zbekcha'}
 let locale=state.lang&&state.lang!=='auto'?state.lang:navigator.language.split('-')[0]
 state.ar=locale==='ar'
-const L=(en,ar)=>state.ar?ar:translations[locale]?.[en]||en, save=()=>Native.save(JSON.stringify(state))
+function L(en,ar){
+ if(state.ar)return ar
+ if(translations[locale])return translations[locale][en]||en
+ if(page==='settings'&&/^[A-Z0-9]/.test(en)&&!/[.·]/.test(en))return en.replace(/\b[a-z]/g,c=>c.toUpperCase())
+ return en
+}
+const save=()=>Native.save(JSON.stringify(state))
 const name=c=>String(state.ar&&c[6]?c[6]:c[0])
 const flag=c=>c[1]?Array.from(c[1],l=>String.fromCodePoint(127397+l.charCodeAt(0))).join('')+' ':''
 const regions=['en','ar',locale].map(lang=>new Intl.DisplayNames([lang],{type:'region'}))
@@ -340,16 +346,30 @@ function settings(){
  row('grid',L('Home screen widgets','أدوات الشاشة الرئيسية'),()=>sheet('Timeora',[[L('First city','أول مدينة'),()=>Native.pin(true)],[L('First three cities','أول ثلاث مدن'),()=>Native.pin(false)]],L('Uses saved order and live time','حسب ترتيب الحفظ والوقت الفعلي')))
  html+='<h3>'+L('Display','العرض')+'</h3>'
  const lang=L('Language','اللغة')
- row('lines',lang,()=>sheet(lang,Object.entries(languages).map(([k,n])=>[n,()=>{
+ row('lines',lang,()=>{
+  const entries=Object.entries(languages)
+  sheet(lang,entries.map(([k,n])=>[n,()=>{
   state.lang=k
   locale=k==='auto'?navigator.language.split('-')[0]:k
   state.ar=locale==='ar'
   regions[2]=new Intl.DisplayNames([locale],{type:'region'})
-  save();go('home')
- }])),languages[state.lang||'auto'])
+  save();go('settings')
+  }]))
+  const english=new Intl.DisplayNames(['en'],{type:'language'})
+  const buttons=$('section').querySelectorAll('button')
+  entries.forEach(([k,n],i)=>{
+   const button=buttons[i],selected=k===(state.lang||'auto')
+   button.className='language'
+   button.setAttribute('aria-pressed',String(selected))
+   button.innerHTML='<span>'+(k==='auto'?'Automatic':english.of(k))+'</span><bdi lang="'+k+'">'+n+'</bdi><span>'+(selected?'✓':'')+'</span>'
+  })
+ },languages[state.lang||'auto'])
  function option(k,title,list,sym){row(sym,title,()=>options(k,title,list),list[state[k]])}
  option('theme',L('Appearance','المظهر'),themes(),'sun')
- row('clock',L('Time format','تنسيق الوقت'),()=>change('mil',!state.mil),state.mil?L('24 hour','24 ساعة'):L('12 hour','12 ساعة'))
+ const format=L('Time format','تنسيق الوقت'),formats=[L('12 hour','12 ساعة'),L('24 hour','24 ساعة')]
+ row('clock',format,()=>sheet(format,formats.map((label,i)=>[
+  (!!state.mil===!!i?'✓ ':'')+label,()=>change('mil',!!i)
+ ])),formats[+!!state.mil])
  row('lines',L('Place details','تفاصيل المكان'),details)
  option('slider',L('Time slider','شريط الوقت'),sliders(),'settings')
  row('clock',L('Working hours','ساعات العمل'),hours,pad(state.start)+':00 – '+pad(state.end)+':00')

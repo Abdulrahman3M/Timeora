@@ -44,6 +44,10 @@ section:before{display:block;content:"";margin:10px auto 13px;background:var(--m
 h2{font-size:17px;margin:10px 14px;overflow-wrap:anywhere}
 section p{padding:4px 16px 16px;white-space:pre-line}
 section button{width:100%;border-top:1px solid var(--line);color:var(--a);font-weight:500}
+section .language{direction:ltr;display:grid;grid-template-columns:1fr 1fr 24px;align-items:center;color:var(--text);text-align:left;padding:10px 18px;gap:12px}
+.language bdi{border-left:1px solid var(--line);padding-left:16px;color:var(--muted);overflow-wrap:anywhere}
+.language[aria-pressed=true]{background:var(--tag);color:var(--a)}
+.language[aria-pressed=true] bdi{color:var(--text)}
 section label{display:block;margin:14px;text-align:start;color:var(--muted)}
 section input,section select{margin-top:6px;color:var(--text)}
 #toast{position:fixed;bottom:72px;align-self:center;background:var(--text);color:var(--bg);border-radius:22px;padding:10px 16px;z-index:6;font-size:14px;pointer-events:none}
