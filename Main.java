@@ -46,6 +46,20 @@ public class Main extends Activity {
  public void onBackPressed(){web.evaluateJavascript("back()",r->{if(!"true".equals(r))finish();});}
  public void onDestroy(){web.destroy();super.onDestroy();}
  class Bridge {
+  @JavascriptInterface public void pickTime(int hour,int minute,boolean military,boolean light,String language){
+   runOnUiThread(()->{
+    if(isFinishing()||isDestroyed())return;
+    int style=light?R.style.ClockLight:R.style.ClockDark;
+    ContextThemeWrapper themed=new ContextThemeWrapper(Main.this,style);
+    android.content.res.Configuration config=new android.content.res.Configuration();
+    config.setLocale(Locale.forLanguageTag(language));
+    themed.applyOverrideConfiguration(config);
+    TimePickerDialog picker=new TimePickerDialog(themed,style,(view,h,m)->
+     web.evaluateJavascript("finishTime("+h+","+m+")",null),hour,minute,military);
+    picker.setOnDismissListener(dialog->web.evaluateJavascript("finishTime()",null));
+    picker.show();
+   });
+  }
   @JavascriptInterface public String zones(){return new JSONArray(ZoneId.getAvailableZoneIds()).toString();}
   @JavascriptInterface public String load(){return prefs(Main.this).getString("data","{}");}
   @JavascriptInterface public String link(){Uri u=getIntent().getData();return u==null?"":u.toString();}

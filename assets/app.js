@@ -121,12 +121,28 @@ function applyWall(w,z){
  if(ts.length===1)return setTime(ts[0])
  sheet(L('This time occurs twice','هذا الوقت يتكرر مرتين'),ts.map(t=>[clock(t,z)+' · UTC'+difference(offset(t,z)),()=>setTime(t)]))
 }
+let pendingTime
+function finishTime(h,m){
+ const pending=pendingTime
+ pendingTime=null
+ if(!pending)return
+ pending.button.classList.remove('accent')
+ if(h!==undefined)applyWall(pending.wall.setUTCHours(h,m),pending.zone)
+}
 function edit(i,day){
- const c=items[i],z=c[2],wall=new Date(local(instant,z)).toISOString()
+ const c=items[i],z=c[2],d=new Date(local(instant,z))
+ if(!day){
+  const button=main.querySelectorAll('.clock')[i]
+  pendingTime={wall:d,zone:z,button}
+  button.classList.add('accent')
+  Native.pickTime(d.getUTCHours(),d.getUTCMinutes(),!!state.mil,document.body.classList.contains('light'),locale)
+  return
+ }
+ const wall=d.toISOString()
  sheet(name(c),[[L('Apply','تطبيق'),()=>{
   const v=$('#value').value
-  if(v)applyWall(Date.parse((day?v:wall.slice(0,10))+'T'+(day?wall.slice(11,16):v)+':00Z'),z)
- }]],z,'<label><input id="value" type="'+(day?'date" min="1900-01-01" max="2100-12-31':'time')+'" value="'+(day?wall.slice(0,10):wall.slice(11,16))+'"></label>')
+  if(v)applyWall(Date.parse(v+'T'+wall.slice(11,16)+':00Z'),z)
+ }]],z,'<label><input id="value" type="date" min="1900-01-01" max="2100-12-31" value="'+wall.slice(0,10)+'"></label>')
 }
 function remove(c){
  sheet(name(c),[[L('Delete','حذف'),()=>{state.cities.splice(state.cities.indexOf(c),1);save();render()},'danger']])
