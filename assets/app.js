@@ -104,7 +104,7 @@ function bindRow(el,index){
   const delta=y-start.clientY+main.scrollTop-scroll
   el.style.transform='translateY('+delta+'px)'
   const center=origin+delta
-  target=rows.filter(r=>r.el!==el&&r.center<center).length
+  target=rows.reduce((best,r,j)=>Math.abs(r.center-center)<Math.abs(rows[best].center-center)?j:best,index)
   rows.forEach((r,j)=>{
    if(j===index)return
    const shift=j>index&&j<=target?-1:j<index&&j>=target?1:0
