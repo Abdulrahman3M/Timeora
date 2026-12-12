@@ -271,6 +271,7 @@ function addPage(){
  main.innerHTML='<div class="search"><input type="search" id="query" autocomplete="off" placeholder="'+L('City, country, time zone, or 3pm','مدينة أو دولة أو منطقة زمنية أو 3pm')+'"></div><div id="results"></div>'
  $('#query').oninput=()=>{clearTimeout(wait);wait=setTimeout(search,200)}
  search()
+ if(state.home&&state.home[2]!==localZone())state.home=null
  if(!state.home&&(Native.allowed()||!askedLocation)){
   askedLocation=true
   Native.detect()
@@ -313,7 +314,7 @@ function search(){
 function countrySearch(code){$('#query').value=country(['',code]);search()}
 function pick(i){
  const c=results[i]
- if(c[1]&&c[2]===localZone()&&(state.home||!Native.allowed()||!detected)){state.home=c.slice(0,8);detected=null}
+ if(c[1]&&c[2]===localZone()&&(state.home||!Native.allowed())){state.home=c.slice(0,8);detected=null}
  if(!state.cities.some(x=>same(x,c)))state.cities.push(c.slice(0,8))
  save()
  if(typed!=null){
@@ -381,6 +382,9 @@ function settings(){
  row('clock',L('Working hours','ساعات العمل'),hours,pad(state.start)+':00 – '+pad(state.end)+':00')
  row('lines',L('Row density','كثافة الصفوف'),()=>change('compact',!state.compact),state.compact?L('Compact','مضغوط'):L('Standard','قياسي'))
  option('sort',L('Sort order','الترتيب'),sorts(),'sort')
+ html+='<h3>'+T(3)+'</h3>'
+ row('share',T(4),exportBackup)
+ row('grid',T(5),()=>Native.backup(''))
  html+='<h3>'+L('Privacy','الخصوصية')+'</h3>'
  row('grid',L('About','حول التطبيق'),()=>sheet('Timeora v1.0.1',[],L('Offline · No ads or analytics','دون إنترنت أو إعلانات أو تتبع')+'\n'+data()[0].toLocaleString(locale)+' '+L('places','مكان')+' · '+data()[1].length+' '+L('regions','دولة وإقليم')+'\nGeoNames · geonames.org · CC BY 4.0\n'+L('Daylight is approximate. Time rules follow your device.','ضوء النهار تقريبي وقواعد التوقيت تتبع جهازك.')),'Timeora v1.0.1')
  row('remove',L('Remove all saved places','حذف كل الأماكن المحفوظة'),()=>sheet(L('Remove all saved places?','حذف كل الأماكن المحفوظة؟'),[[L('Delete','حذف'),()=>{state.cities=[];save();go('home')},'danger']],L('Your settings will stay unchanged.','لن تتغير إعداداتك.')),'','danger')

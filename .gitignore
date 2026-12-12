@@ -1,5 +1,6 @@
 Work-Space/
 signing/
+*.timeora.json
 *.apk
 *.p12
 *.jks

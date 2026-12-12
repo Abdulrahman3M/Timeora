@@ -61,6 +61,7 @@ function cityOptions(){
  return [...new Map([...localOptions,...popular.filter(c=>c[2]===z),...choices].filter(Boolean).map(c=>[normalize(c[0]),c])).values()]
 }
 function located(lat,lon,accuracy){
+ if(state.home)return
  const candidates=nearest(lat,lon,accuracy)
  localOptions=candidates.slice(0,5).map(r=>readBlock('@'+r.country)[r.index]).filter(c=>c&&known(c[2]))
  detected=localOptions[0]?.[2]===localZone()?localOptions[0]:null
@@ -77,7 +78,7 @@ function localRows(){
  '<button class="item accent" onclick="localMenu()">'+T(1)+'  ›</button>'
 }
 function localMenu(){
- sheet(T(1),[[T(0),()=>{state.home=null;save();Native.detect();search()}],
+ sheet(T(1),[[T(10)+' · '+T(0),()=>{state.home=null;detected=null;save();Native.detect();search()}],
  ...cityOptions().map(c=>[flag(c)+name(c),()=>{detected=null;state.home=c.slice(0,8);save();search()}])],localZone())
 }
 function allZones(){sheet(T(9),zoneList.filter(c=>known(c[2])).map(c=>[c[0]+' · '+c[5]+' (UTC'+difference(offset(instant,c[2]))+')',()=>pick(results.push(c)-1)]))}

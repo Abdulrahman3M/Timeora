@@ -1,6 +1,14 @@
 # Timeora
 
-An offline Android world clock and zone converter. Open Timeora v1.0.1.apk on Android 8 or newer with an updated Android System WebView. No internet, location, contacts or calendar permission is requested. Sharing and calendar actions open external apps only on request.
+An offline Android world clock and zone converter. Open Timeora v1.0.1.apk on Android 8 or newer with an updated Android System WebView. No internet, contacts or calendar permission is requested. On the Add screen you can grant optional approximate location access. Sharing and calendar actions open external apps only on request.
+
+## Moving to a new phone
+
+A fresh install has no saved places. Updates preserve existing places. Open Settings → Backup and Restore → Export Settings and Places. Store the JSON document privately. It contains place names, coordinates for saved cities, labels, order and display preferences. Use Import Backup on the destination phone. Review the preview before confirming replacement. The file is unencrypted and limited to 4 MiB. The device permission and current detected position are not transferred.
+
+## Local suggestions
+
+The phone supplies the time zone. With permission, Android fused or network location supplies an approximate position. The offline grid uses up to 100 places per country or territory. It rejects positions older than ten minutes, accuracy worse than 20 km and matches beyond 45 km. This is an estimate. Select Your City lets you override it or resume automatic detection. The time zone alone cannot distinguish Abu Dhabi and Dubai. All other features work without location permission.
 
 ## Using the clock
 
@@ -12,7 +20,7 @@ An offline Android world clock and zone converter. Open Timeora v1.0.1.apk on An
 
 ## Data and attribution
 
-Derived from [GeoNames](https://www.geonames.org/) under [Creative Commons Attribution 4.0](https://creativecommons.org/licenses/by/4.0/). The 2026-12-12 build filters populated places with a country code and timezone, excluding historical, abandoned and destroyed settlements. It rounds coordinates, selects a local, ASCII and available Arabic name, joins administrative labels and compresses prefix blocks. There are 5,173,601 records across 248 country and territory codes. Records may overlap or be incomplete. Country results highlight 15 places. Narrow city searches by spelling the name. Very short prefixes return a subset. Aliases such as CST are suggestions, select an explicit city to resolve ambiguity.
+Derived from [GeoNames](https://www.geonames.org/) under [Creative Commons Attribution 4.0](https://creativecommons.org/licenses/by/4.0/). The 2026-12-12 build filters populated places with a country code and timezone, excluding historical, abandoned and destroyed settlements. It rounds coordinates, selects a local, ASCII and available Arabic name, joins administrative labels and compresses prefix blocks. There are 5,173,601 records across 248 country and territory codes. Records may overlap or be incomplete. Country results highlight 15 places. Narrow city searches by spelling the name. Very short prefixes return a subset. Time Zones includes named entries with explicit offsets. PST is fixed at UTC−08:00. PT uses America/Los_Angeles and changes seasonally. GST uses Asia/Dubai. CST has distinct Chinese and North American entries.
 
 Time conversion uses the installed WebView Intl database. Transition descriptions use Android java.time. Keep both updated since different versions can disagree. Zones unknown to the WebView are filtered. The sunrise and sunset gradient is an approximation, using the solar declination and equation of time. Custom places without coordinates have a plain track.
 
@@ -22,6 +30,8 @@ Use Python 3, JDK 17, Android SDK build tools 35.0.0 and platform 35 or 36. The 
 
 ```powershell
 node test.cjs
+node interface.test.cjs
+node backup.test.cjs
 python -B check_catalog.py
 python -B build.py
 ```
@@ -39,6 +49,7 @@ curl.exe -fL https://download.geonames.org/export/dump/allCountries.zip -o Work-
 curl.exe -fL https://download.geonames.org/export/dump/admin1CodesASCII.txt -o Work-Space/admin.txt
 python -B catalog.py --world
 python -B pack.py
+python -B nearby.py
 python -B check_catalog.py
 python -B build.py
 ```

@@ -75,16 +75,18 @@ public class Main extends Activity {
  }
  @Override protected void onActivityResult(int request,int status,Intent intent){
   super.onActivityResult(request,status,intent);
-  if((request!=EXPORT&&request!=IMPORT)||status!=RESULT_OK||intent==null||intent.getData()==null)return;
+  if(request!=EXPORT&&request!=IMPORT)return;
+  String snapshot=request==EXPORT?prefs(this).getString("export",null):null;
+  if(request==EXPORT)prefs(this).edit().remove("export").apply();
+  if(status!=RESULT_OK||intent==null||intent.getData()==null)return;
   Uri uri=intent.getData();
   if(!"content".equals(uri.getScheme())){fileResult("error");return;}
   new Thread(()->{
    try{
     if(request==EXPORT){
-     String json=prefs(this).getString("export",null);
-     if(json==null)throw new IOException();
+     if(snapshot==null)throw new IOException();
      try(OutputStream out=getContentResolver().openOutputStream(uri,"wt")){
-      out.write(json.getBytes("UTF-8"));
+      out.write(snapshot.getBytes("UTF-8"));
      }
      fileResult("saved");
     }else{
@@ -99,7 +101,6 @@ public class Main extends Activity {
      }
     }
    }catch(Exception error){fileResult("error");}
-   finally{if(request==EXPORT)prefs(this).edit().remove("export").apply();}
   }).start();
  }
  static SharedPreferences prefs(Context c){return c.getSharedPreferences("timeora",0);}
@@ -144,7 +145,7 @@ public class Main extends Activity {
      i.putExtra(Intent.EXTRA_TITLE,"Timeora-"+LocalDate.now()+".json");
     }
     try{startActivityForResult(i,export?EXPORT:IMPORT);}
-    catch(ActivityNotFoundException error){fileResult("error");}
+    catch(ActivityNotFoundException error){prefs(Main.this).edit().remove("export").apply();fileResult("error");}
    });
   }
   @JavascriptInterface public void pickTime(int hour,int minute,boolean military,boolean light,String language){
