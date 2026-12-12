@@ -65,6 +65,7 @@ function located(lat,lon,accuracy){
  const candidates=nearest(lat,lon,accuracy)
  localOptions=candidates.slice(0,5).map(r=>readBlock('@'+r.country)[r.index]).filter(c=>c&&known(c[2]))
  detected=localOptions[0]?.[2]===localZone()?localOptions[0]:null
+ if(page==='settings'){notify(detected?name(detected):T(2));return}
  if(page!=='add')return
  if(!detected)notify(T(2))
  if(!$('#query').value)search()
@@ -77,9 +78,26 @@ function localRows(){
  return '<h3>'+L('Your time zone','منطقتك الزمنية')+'</h3>'+showResults(local?[mainZone,local]:[mainZone])+
  '<button class="item accent" onclick="localMenu()">'+T(1)+'  ›</button>'
 }
+const sources={
+ en:'Phone Time Zone|Network Location',ar:'منطقة الهاتف الزمنية|الموقع عبر الشبكة',ru:'Часовой пояс телефона|По сети',
+ uz:'Telefon vaqt mintaqasi|Tarmoq orqali',tg:'Минтақаи вақти телефон|Тавассути шабака',tr:'Telefon saat dilimi|Ağ üzerinden',
+ es:'Zona del teléfono|Ubicación por red',fr:'Fuseau du téléphone|Position par réseau',de:'Telefonzeitzone|Netzwerkstandort',
+ pt:'Fuso do telefone|Localização pela rede',it:'Fuso del telefono|Posizione di rete',id:'Zona waktu ponsel|Lokasi jaringan',
+ zh:'手机时区|网络位置',ja:'端末の時間帯|ネットワーク位置情報',ko:'휴대전화 시간대|네트워크 위치',uk:'Часовий пояс телефона|Через мережу'
+}
 function localMenu(){
- sheet(T(1),[[T(10)+' · '+T(0),()=>{state.home=null;detected=null;save();Native.detect();search()}],
- ...cityOptions().map(c=>[flag(c)+name(c),()=>{detected=null;state.home=c.slice(0,8);save();search()}])],localZone())
+ const [phone,network]=(sources[locale]||sources.en).split('|')
+ function select(mode,city=null){
+  state.locationMode=mode;state.home=city;detected=null;localOptions=[]
+  save();Native.detect(city?'phone':mode)
+  if(!city&&mode!=='phone')notify((mode==='gps'?'GPS':mode==='network'?network:T(10))+' …')
+  if(page==='add')search()
+  else settings()
+ }
+ const modes={phone:phone+' · '+localZone(),auto:T(10)+' · '+T(0),network,gps:'GPS'}
+ sheet(T(1),[...Object.entries(modes).map(([key,title])=>[
+  (!state.home&&key===(state.locationMode||'auto')?'✓ ':'')+title,()=>select(key)
+ ]),...cityOptions().map(c=>[(state.home&&same(c,state.home)?'✓ ':'')+flag(c)+name(c),()=>select('phone',c.slice(0,8))])],localZone())
 }
 function allZones(){sheet(T(9),zoneList.filter(c=>known(c[2])).map(c=>[c[0]+' · '+c[5]+' (UTC'+difference(offset(instant,c[2]))+')',()=>pick(results.push(c)-1)]))}
 

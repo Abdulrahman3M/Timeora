@@ -272,9 +272,9 @@ function addPage(){
  $('#query').oninput=()=>{clearTimeout(wait);wait=setTimeout(search,200)}
  search()
  if(state.home&&state.home[2]!==localZone())state.home=null
- if(!state.home&&(Native.allowed()||!askedLocation)){
+ if(!state.home&&state.locationMode!=='phone'&&(Native.allowed()||!askedLocation)){
   askedLocation=true
-  Native.detect()
+  Native.detect(state.locationMode||'auto')
  }
 }
 function search(){
@@ -314,7 +314,7 @@ function search(){
 function countrySearch(code){$('#query').value=country(['',code]);search()}
 function pick(i){
  const c=results[i]
- if(c[1]&&c[2]===localZone()&&(state.home||!Native.allowed())){state.home=c.slice(0,8);detected=null}
+ if(c[1]&&c[2]===localZone()&&(state.home||(!Native.allowed()&&state.locationMode!=='phone'))){state.home=c.slice(0,8);detected=null}
  if(!state.cities.some(x=>same(x,c)))state.cities.push(c.slice(0,8))
  save()
  if(typed!=null){
@@ -382,6 +382,7 @@ function settings(){
  row('clock',L('Working hours','ساعات العمل'),hours,pad(state.start)+':00 – '+pad(state.end)+':00')
  row('lines',L('Row density','كثافة الصفوف'),()=>change('compact',!state.compact),state.compact?L('Compact','مضغوط'):L('Standard','قياسي'))
  option('sort',L('Sort order','الترتيب'),sorts(),'sort')
+ row('grid',T(1),localMenu,state.home?name(state.home):state.locationMode==='gps'?'GPS':state.locationMode==='network'?(sources[locale]||sources.en).split('|')[1]:state.locationMode==='phone'?localZone():T(10))
  html+='<h3>'+T(3)+'</h3>'
  row('share',T(4),exportBackup)
  row('grid',T(5),()=>Native.backup(''))

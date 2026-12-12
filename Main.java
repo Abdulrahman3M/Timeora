@@ -26,16 +26,23 @@ public class Main extends Activity {
    listener=null;
   }
  }
- void locate(){
-  if(checkSelfPermission(android.Manifest.permission.ACCESS_COARSE_LOCATION)!=0){
-   requestPermissions(new String[]{android.Manifest.permission.ACCESS_COARSE_LOCATION},42);
+ private String requestedMode="auto";
+ void locate(String mode){
+  stopLocation();
+  if(mode.equals("phone"))return;
+  boolean gps=mode.equals("gps");
+  String coarse=android.Manifest.permission.ACCESS_COARSE_LOCATION;
+  String fine=android.Manifest.permission.ACCESS_FINE_LOCATION;
+  if(checkSelfPermission(gps?fine:coarse)!=0){
+   requestedMode=mode;
+   requestPermissions(gps?new String[]{fine,coarse}:new String[]{coarse},42);
    return;
   }
-  stopLocation();
   LocationManager lm=getSystemService(LocationManager.class);
   listener=new LocationListener(){
    public void onLocationChanged(Location l){
-    if(listener!=this||l==null||SystemClock.elapsedRealtime()-l.getElapsedRealtimeNanos()/1000000>600000)return;
+    if(listener!=this||l==null||!l.hasAccuracy()||l.getAccuracy()>20000||
+      SystemClock.elapsedRealtime()-l.getElapsedRealtimeNanos()/1000000>(gps?60000:600000))return;
     stopLocation();
     web.evaluateJavascript("located("+l.getLatitude()+","+l.getLongitude()+","+l.getAccuracy()+")",null);
    }
@@ -45,7 +52,10 @@ public class Main extends Activity {
   };
   LocationListener current=listener;
   boolean started=false;
-  for(String provider:new String[]{"fused",LocationManager.NETWORK_PROVIDER,LocationManager.PASSIVE_PROVIDER}){
+  String[] providers=gps?new String[]{LocationManager.GPS_PROVIDER}:
+   mode.equals("network")?new String[]{LocationManager.NETWORK_PROVIDER}:
+   new String[]{"fused",LocationManager.NETWORK_PROVIDER,LocationManager.PASSIVE_PROVIDER};
+  for(String provider:providers){
    try{
     if(!lm.isProviderEnabled(provider))continue;
     Location last=lm.getLastKnownLocation(provider);
@@ -57,12 +67,13 @@ public class Main extends Activity {
   }
   web.postDelayed(()->{
    if(listener==current){stopLocation();web.evaluateJavascript("located()",null);}
-  },started?12000:0);
+  },started?(gps?30000:12000):0);
  }
  @Override public void onRequestPermissionsResult(int code,String[] permissions,int[] grants){
   super.onRequestPermissionsResult(code,permissions,grants);
   if(code==42){
-   if(grants.length>0&&grants[0]==0)locate();
+   String permission=requestedMode.equals("gps")?android.Manifest.permission.ACCESS_FINE_LOCATION:android.Manifest.permission.ACCESS_COARSE_LOCATION;
+   if(grants.length>0&&checkSelfPermission(permission)==0)locate(requestedMode);
    else web.evaluateJavascript("located()",null);
   }
  }
@@ -133,7 +144,7 @@ public class Main extends Activity {
  class Bridge {
   @JavascriptInterface public String phoneZone(){return TimeZone.getDefault().getID();}
   @JavascriptInterface public boolean allowed(){return checkSelfPermission(android.Manifest.permission.ACCESS_COARSE_LOCATION)==0;}
-  @JavascriptInterface public void detect(){runOnUiThread(()->locate());}
+  @JavascriptInterface public void detect(String mode){runOnUiThread(()->locate(mode));}
   @JavascriptInterface public void backup(String payload){
    runOnUiThread(()->{
     boolean export=!payload.isEmpty();

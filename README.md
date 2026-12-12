@@ -1,6 +1,6 @@
 # Timeora
 
-An offline Android world clock and zone converter. Open Timeora v1.0.1.apk on Android 8 or newer with an updated Android System WebView. No internet, contacts or calendar permission is requested. On the Add screen you can grant optional approximate location access. Sharing and calendar actions open external apps only on request.
+An offline Android world clock and zone converter. Open Timeora v1.0.1.apk on Android 8 or newer with an updated Android System WebView. No internet, contacts or calendar permission is requested. Location is optional. Select Your City offers phone time zone only, automatic approximate positioning, network location, GPS, or a manual city. GPS requests precise permission only when selected. Sharing and calendar actions open external apps only on request.
 
 ## Moving to a new phone
 
@@ -8,7 +8,7 @@ A fresh install has no saved places. Updates preserve existing places. Open Sett
 
 ## Local suggestions
 
-The phone supplies the time zone. With permission, Android fused or network location supplies an approximate position. The offline grid uses up to 100 places per country or territory. It rejects positions older than ten minutes, accuracy worse than 20 km and matches beyond 45 km. This is an estimate. Select Your City lets you override it or resume automatic detection. The time zone alone cannot distinguish Abu Dhabi and Dubai. All other features work without location permission.
+The phone supplies the time zone. With permission, Android fused or network location supplies an approximate position. The offline grid uses up to 100 places per country or territory. It rejects positions older than ten minutes (one minute in GPS mode), accuracy worse than 20 km and matches beyond 45 km. This is an estimate. Select Your City lets you override it or resume automatic detection. The time zone alone cannot distinguish Abu Dhabi and Dubai. All other features work without location permission.
 
 ## Using the clock
 
