@@ -25,7 +25,7 @@ const popular=[
  ['Cairo','EG','Africa/Cairo',30.04,31.24,'','القاهرة']]
 const device=Intl.DateTimeFormat().resolvedOptions().timeZone
 const zoneCity=z=>[z.split('/').pop().replaceAll('_',' '),'',z,null,null]
-const state={cities:[],home:null,mil:false,compact:false,lang:'auto',theme:0,sort:0,slider:0,start:9,end:17,details:[true,false,true,true,true],...JSON.parse(Native.load())}
+const state={groups:[],grouped:false,foldOther:false,cities:[],home:null,mil:false,compact:false,lang:'auto',theme:0,sort:0,slider:0,start:9,end:17,details:[true,false,true,true,true],...JSON.parse(Native.load())}
 const languages={auto:'Auto',ar:'العربية',zh:'简体中文',en:'English',fr:'Français',de:'Deutsch',id:'Bahasa Indonesia',it:'Italiano',ja:'日本語',ko:'한국어',pt:'Português',ru:'Русский',es:'Español',tg:'Тоҷикӣ',tr:'Türkçe',uk:'Українська',uz:'O‘zbekcha'}
 let locale=state.lang&&state.lang!=='auto'?state.lang:navigator.language.split('-')[0]
 state.ar=locale==='ar'
@@ -60,7 +60,7 @@ function go(p){
  document.documentElement.dir=L('ltr','rtl');document.documentElement.lang=locale
  document.body.className=(state.theme===1||state.theme===2&&matchMedia('(prefers-color-scheme:light)').matches?'light ':'')+(state.compact?'compact':'')
  const home=p==='home'
- head.innerHTML=(home?bar('add',L('Add location','إضافة مكان'),"go('add')"):bar('back',L('Back','رجوع'),"go('home')"))+
+ head.innerHTML=(home?'<div>'+bar('add',L('Add location','إضافة مكان'),"go('add')")+bar('grid',G(0),'manageGroups()')+'</div>':bar('back',L('Back','رجوع'),"go('home')"))+
  '<strong>'+(home?'Timeora':p==='add'?L('Add location','إضافة مكان'):L('Settings','الإعدادات'))+'</strong>'+
  (home?'<div>'+bar('share',L('Share','مشاركة'),'share()')+bar('settings',L('Settings','الإعدادات'),"go('settings')")+'</div>':'')
  foot.innerHTML=''
@@ -89,7 +89,7 @@ function render(){
  if(!items.length){main.innerHTML='<div class="empty">'+icon('clock')+'<h2>'+L('Your world clock','ساعتك العالمية')+'</h2><button onclick="go(\'add\')">＋ '+L('Add location','إضافة مكان')+'</button></div>';foot.innerHTML='';return}
  if(state.sort===1)items.sort((a,b)=>name(a).localeCompare(name(b)))
  if(state.sort===2)items.sort((a,b)=>offset(instant,a[2])-offset(instant,b[2]))
- main.innerHTML=items.map((c,i)=>'<article><div class="pair"><button class="city" onclick="detail('+i+')">'+esc(name(c))+'</button><button class="clock" onclick="edit('+i+',false)"></button></div><div class="line meta" onclick="detail('+i+')"><span></span><span></span></div><input type="range" min="0" max="1439" aria-label="'+esc(name(c))+'" oninput="slide('+i+',+this.value)" onchange="update()"></article>').join('')
+ main.innerHTML=groupBoard((c,i,hidden=false)=>'<article'+(hidden===true?' hidden':'')+'><div class="pair"><button class="city" onclick="detail('+i+')">'+esc(name(c))+'</button><button class="clock" onclick="edit('+i+',false)"></button></div><div class="line meta" onclick="detail('+i+')"><span></span><span></span></div><input type="range" min="0" max="1439" aria-label="'+esc(name(c))+'" oninput="slide('+i+',+this.value)" onchange="update()"></article>')
  main.querySelectorAll('article').forEach(bindRow)
  update()
 }
@@ -103,7 +103,7 @@ function bindRow(el,index){
   const delta=y-start.clientY+main.scrollTop-scroll
   el.style.transform='translateY('+delta+'px)'
   const center=origin+delta
-  target=rows.reduce((best,r,j)=>Math.abs(r.center-center)<Math.abs(rows[best].center-center)?j:best,index)
+  target=rows.reduce((best,r,j)=>!r.el.hidden&&Math.abs(r.center-center)<Math.abs(rows[best].center-center)?j:best,index)
   rows.forEach((r,j)=>{
    if(j===index)return
    const shift=j>index&&j<=target?-1:j<index&&j>=target?1:0
@@ -120,6 +120,7 @@ function bindRow(el,index){
   rows.forEach(r=>r.el.style.transform='')
   if(commit&&index!==target){
    const next=items.slice()
+   if(state.grouped)next[index][8]=next[target][8]||0
    next.splice(target,0,next.splice(index,1)[0])
    state.cities=next;state.sort=0
    save();render()
@@ -160,6 +161,7 @@ function update(skip=-1){
  const ref=state.cities[0];if(!ref||page!=='home')return
  const [showDate,zone,diff,flags,place]=state.details
  main.querySelectorAll('article').forEach((el,i)=>{
+  if(el.hidden)return
   const c=items[i],z=c[2],d=new Date(local(instant,z)),range=el.querySelector('input')
   el.querySelector('.city').textContent=name(c)
   el.querySelector('.clock').textContent=clock(instant,z)
@@ -220,6 +222,7 @@ function detail(i){
  const info=[desc(c),z+' · UTC'+difference(offset(instant,z)),dst?L('Daylight saving time','توقيت صيفي'):L('Standard time','توقيت قياسي'),
  next?L('Next change ','التغيير القادم ')+date(next,z)+' '+new Date(local(next,z)).getUTCFullYear()+' · '+difference(change):L('No scheduled clock changes','لا تغييرات مجدولة')].join('\n')
  const options=[[L('Set time','ضبط الوقت'),()=>edit(i,false)],[L('Set date','ضبط التاريخ'),()=>edit(i,true)]]
+ options.push([G(0),()=>assignCity(c)])
  if(idx)options.push([L('Make reference','تعيين كمرجع'),()=>move(c,0)],[L('Move up','تحريك لأعلى'),()=>move(c,idx-1)])
  if(idx<items.length-1)options.push([L('Move down','تحريك لأسفل'),()=>move(c,idx+1)])
  options.push([L('Rename','إعادة التسمية'),()=>sheet(name(c),[[L('Save','حفظ'),()=>{
@@ -315,7 +318,7 @@ function countrySearch(code){$('#query').value=country(['',code]);search()}
 function pick(i){
  const c=results[i]
  if(c[1]&&c[2]===localZone()&&(state.home||(!Native.allowed()&&state.locationMode!=='phone'))){state.home=c.slice(0,8);detected=null}
- if(!state.cities.some(x=>same(x,c)))state.cities.push(c.slice(0,8))
+ if(!state.cities.some(x=>same(x,c))){state.cities.push(c.slice(0,8));state.foldOther=false}
  save()
  if(typed!=null){
   const d=new Date(local(instant,c[2]));applyWall(d.setUTCHours(0,typed),c[2])
@@ -325,7 +328,7 @@ function custom(){
  sheet(L('Custom place','مكان مخصص'),[[L('Add','إضافة'),()=>{
   const n=$('#new').value.trim(),z=$('#zone').value,cc=$('#country').value
   if(!n)return notify(L('Enter a name','أدخل اسمًا'))
-  state.cities.push([n,cc,z,null,null]);save();go('home')
+  state.cities.push([n,cc,z,null,null]);state.foldOther=false;save();go('home')
  }]],'','<label>'+L('Name','الاسم')+'<input id="new" maxlength="60" value="'+esc($('#query').value)+'"></label><label>'+L('Country','الدولة')+'<select id="country"><option value="">—</option>'+data()[1].map(code=>'<option value="'+code+'">'+esc(country(['',code]))+'</option>').join('')+'</select></label><label>'+L('Time zone','المنطقة الزمنية')+'<select id="zone">'+zones.sort().map(z=>'<option '+(z===device?'selected':'')+'>'+z+'</option>').join('')+'</select></label>')
 }
 const themes=()=>[L('Dark','داكن'),L('Light','فاتح'),L('System','حسب النظام')]
@@ -382,6 +385,7 @@ function settings(){
  row('clock',L('Working hours','ساعات العمل'),hours,pad(state.start)+':00 – '+pad(state.end)+':00')
  row('lines',L('Row density','كثافة الصفوف'),()=>change('compact',!state.compact),state.compact?L('Compact','مضغوط'):L('Standard','قياسي'))
  option('sort',L('Sort order','الترتيب'),sorts(),'sort')
+ row('grid',G(7),manageGroups,String(state.groups.length))
  row('grid',T(1),localMenu,state.home?name(state.home):state.locationMode==='gps'?'GPS':state.locationMode==='network'?(sources[locale]||sources.en).split('|')[1]:state.locationMode==='phone'?localZone():T(10))
  html+='<h3>'+T(3)+'</h3>'
  row('share',T(4),exportBackup)

@@ -5,13 +5,24 @@ function parseBackup(text){
  const data=input.preferences
  function check(condition){if(!condition)throw Error('invalid preferences')}
  function number(n,max){return Number.isInteger(n)&&n>=0&&n<=max}
+ const ids=new Set([0])
+ const groups=data.groups??[]
+ check(Array.isArray(groups))
+ for(const g of groups){
+  check(number(g.id,1000000000)&&!ids.has(g.id))
+  check(typeof g.title==='string'&&g.title.trim()&&g.title.length<=60&&typeof g.closed==='boolean')
+  ids.add(g.id)
+ }
+ const grouped=data.grouped??false,foldOther=data.foldOther??false
+ check(typeof grouped==='boolean'&&typeof foldOther==='boolean')
  function place(c){
-  check(Array.isArray(c)&&c.length>=5&&c.length<=8)
+  check(Array.isArray(c)&&c.length>=5&&c.length<=9)
+  if(c.length===9)check(ids.has(c[8]))
   check(typeof c[0]==='string'&&c[0].trim()&&c[0].length<=512)
   check(typeof c[1]==='string'&&/^([A-Z]{2})?$/.test(c[1]))
   check(typeof c[2]==='string'&&c[2].length<=100&&known(c[2]))
   for(const i of [3,4])check(c[i]===null||(Number.isFinite(c[i])&&Math.abs(c[i])<=(i===3?90:180)))
-  for(const s of c.slice(5))check(s===null||(typeof s==='string'&&s.length<=512))
+  for(const s of c.slice(5,8))check(s===null||(typeof s==='string'&&s.length<=512))
   return c
  }
  check(Array.isArray(data.cities))
@@ -22,7 +33,7 @@ function parseBackup(text){
  check(Array.isArray(data.details)&&data.details.length===5&&data.details.every(x=>typeof x==='boolean'))
  const locationMode=data.locationMode||'auto'
  check(['phone','auto','network','gps'].includes(locationMode))
- return {cities:data.cities.map(place),home:data.home===null?null:place(data.home),locationMode,
+ return {cities:data.cities.map(place),home:data.home===null?null:place(data.home),locationMode,groups,grouped,foldOther,
   lang:data.lang,mil:data.mil,compact:data.compact,theme:data.theme,slider:data.slider,
   sort:data.sort,start:data.start,end:data.end,details:data.details}
 }

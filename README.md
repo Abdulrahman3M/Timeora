@@ -10,6 +10,12 @@ A fresh install has no saved places. Updates preserve existing places. Open Sett
 
 The phone supplies the time zone. With permission, Android fused or network location supplies an approximate position. The offline grid uses up to 100 places per country or territory. It rejects positions older than ten minutes (one minute in GPS mode), accuracy worse than 20 km and matches beyond 45 km. This is an estimate. Select Your City lets you override it or resume automatic detection. The time zone alone cannot distinguish Abu Dhabi and Dubai. All other features work without location permission.
 
+## Groups
+
+Open the grid beside + or Settings → Manage Groups. Choose New Group, enter a name and check the places to include. Each place belongs to one group or remains ungrouped. You can also tap a city and select Groups. Tap a group header to collapse or expand it. Collapse All and Expand All include ungrouped places. Use the three dots to rename a group, change membership, move it or delete it while keeping the cities. Turn off Show Groups for a flat list without losing the groups.
+
+The app saves memberships, group order, visibility and individual fold states. Backups include those preferences. Older backups open as a flat list. Folding affects the display only. Hidden places are still included when sharing times or looking for a common meeting time.
+
 ## Using the clock
 
 - Tap + to find places by name, country or zone. Type 3pm or 15:00 to set that time in a saved city. Add a custom place with its region and zone when a settlement is missing.

@@ -56,3 +56,16 @@ section input,section select{margin-top:6px;color:var(--text)}
 .empty button{color:var(--a)}
 [dir=rtl] .back{transform:rotate(180deg)}
 @media(min-width:650px){main,header,footer{width:640px;margin:auto}}
+.board,.group,.group button:first-child,.members label{display:flex;align-items:center}
+.board,.group{border-bottom:1px solid var(--line);color:var(--a)}
+.board{background:var(--row)}
+.board button{flex:1;font-size:14px;padding:0 5px}
+.board button+button{border-inline-start:1px solid var(--line)}
+.group button:first-child{flex:1;gap:10px;text-align:start;font-weight:600}
+.group bdi{overflow-wrap:anywhere}
+.group small{margin-inline-start:auto;background:var(--row);border-radius:16px;padding:1px 9px}
+.members{max-height:38vh;overflow:auto;text-align:start;border-block:1px solid var(--line)}
+.members label{margin:0;padding:9px 16px;gap:12px;min-height:46px;color:var(--text)}
+.members input[type=checkbox]{margin:0;width:21px;height:21px;min-height:0;accent-color:var(--a);flex:none}
+.members bdi{overflow-wrap:anywhere}
+@media(max-width:320px){header button{min-width:40px;padding:0 7px}header strong{font-size:16px}}

@@ -38,7 +38,7 @@ if(process.argv[2]){
 console.log('Backup round trip, validation and local suggestions passed')
 const {offset}=require('./assets/time.js')
 sandbox.normalize=s=>s.toLowerCase().replaceAll(' ','')
-sandbox.Native={transition:(z,t)=>JSON.stringify([offset(t,z)>-480])}
+sandbox.Native={...sandbox.Native,transition:(z,t)=>JSON.stringify([offset(t,z)>-480])}
 const pacific=sandbox.matchZones('pst')[0]
 assert.equal(pacific[2],'America/Los_Angeles')
 assert.equal(sandbox.matchZones('pdt')[0][7],pacific[7])
@@ -48,3 +48,14 @@ for(const [month,minutes,code] of [[0,-480,'PST'],[6,-420,'PDT']]){
  assert.equal(sandbox.activeCode(pacific,t),code)
  assert.equal(offset(t,sandbox.matchZones('gst')[0][2]),240)
 }
+const groups=[{id:1,title:'Group 1',closed:true},{id:2,title:'Group 2',closed:false}]
+const grouped=JSON.parse(exported)
+Object.assign(grouped.preferences,{groups,grouped:true,foldOther:true,
+ cities:Array.from({length:20},(_,i)=>['City '+i,'GB','Europe/London',51,0,null,null,null,i%3])})
+fileResult('json:'+JSON.stringify(grouped))
+confirm()
+exportBackup()
+assert.deepEqual(JSON.parse(exported),grouped)
+grouped.preferences.cities[0][8]=7
+assert.throws(()=>parseBackup(JSON.stringify(grouped)))
+console.log('Group membership, partial folds, and invalid group checks passed')
