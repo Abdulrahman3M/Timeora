@@ -36,11 +36,11 @@ function L(en,ar){
  return en
 }
 const save=()=>Native.save(JSON.stringify(state))
-const name=c=>String(state.ar&&c[6]?c[6]:c[0])
+const name=c=>String(state.ar&&c[6]?c[6]:activeCode(c,instant))
 const flag=c=>c[1]?Array.from(c[1],l=>String.fromCodePoint(127397+l.charCodeAt(0))).join('')+' ':''
 const regions=['en','ar',locale].map(lang=>new Intl.DisplayNames([lang],{type:'region'}))
 const country=c=>c[1]?regions[2].of(c[1]):c[2]
-const desc=c=>String(c[7]).startsWith('tz:')?c[5]+' · UTC'+difference(offset(instant,c[2])):[c[5]!==c[0]?c[5]:'',country(c)].filter(Boolean).join(', ')
+const desc=c=>familyFor(c)?zoneLabel(c)+' · UTC'+difference(offset(instant,c[2])):[c[5]!==c[0]?c[5]:'',country(c)].filter(Boolean).join(', ')
 let page='home',instant=Date.now(),live=true,actions=[],timer,items=[],catalog,results=[],drag=false
 function notify(s){$('#toast').textContent=s;clearTimeout(timer);timer=setTimeout(()=>$('#toast').textContent='',2700)}
 function closeSheet(){overlay.hidden=true}
@@ -161,6 +161,7 @@ function update(skip=-1){
  const [showDate,zone,diff,flags,place]=state.details
  main.querySelectorAll('article').forEach((el,i)=>{
   const c=items[i],z=c[2],d=new Date(local(instant,z)),range=el.querySelector('input')
+  el.querySelector('.city').textContent=name(c)
   el.querySelector('.clock').textContent=clock(instant,z)
   el.querySelector('span').textContent=(flags?flag(c):'')+[place?desc(c):'',zone?z:''].filter(Boolean).join(' · ')
   el.querySelector('span:last-child').textContent=[diff&&c!==ref?difference(offset(instant,z)-offset(instant,ref[2])):'',showDate?date(instant,z):''].filter(Boolean).join(' | ')
@@ -290,9 +291,8 @@ function search(){
   html=localRows()+'<button class="item accent" onclick="allZones()">'+T(9)+'  ›</button><h3>'+L('Popular places','أماكن شائعة')+'</h3>'+showResults(popular.filter(c=>!results.some(r=>same(c,r))))
  }else{
   const countries=(data()?.[1]||[]).filter(code=>[code,...regions.map(r=>r.of(code))].some(s=>normalize(s).startsWith(k)))
-  const aliases=zoneList.filter(c=>normalize(c[0])===k||normalize(c[5]).includes(k)).filter(c=>known(c[2]))
-  if(k==='pst'||k==='pdt')aliases.push(zoneList.find(c=>c[0]==='PT'))
-  const found=aliases.concat(zones.filter(z=>normalize(z).includes(k)&&z!=='UTC').slice(0,10).map(zoneCity))
+  const aliases=matchZones(k)
+  const found=aliases.concat(zones.filter(z=>normalize(z).includes(k)&&!z.startsWith('Etc/')&&(!aliases.length||!aliases.some(c=>c[2]===z))).slice(0,10).map(zoneCity))
   if(k.length>=2){
    const rows=readBlock(k).filter(c=>c[8].some(n=>n.startsWith(k)))
    const exact=rows.filter(c=>c[8].includes(k))

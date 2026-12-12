@@ -17,26 +17,54 @@ const labels={
  uk:'Приблизне місцезнаходження|Виберіть місто|Місто не визначено|Резервування та відновлення|Експорт налаштувань і місць|Імпорт копії|Замінити налаштування та місця?|Копію збережено|Помилка читання або запису|Часові пояси|Автоматично'
 }
 const T=i=>(labels[locale]||labels.en).split('|')[i]
-const zoneList=[
- ['GST','Gulf Standard Time','Asia/Dubai'],['PST','Pacific Standard Time','Etc/GMT+8'],
- ['PDT','Pacific Daylight Time','Etc/GMT+7'],['PT','Pacific Time','America/Los_Angeles'],
- ['EST','Eastern Standard Time','Etc/GMT+5'],['EDT','Eastern Daylight Time','Etc/GMT+4'],['ET','Eastern Time','America/New_York'],
- ['CST','Central Standard Time','Etc/GMT+6'],['CDT','Central Daylight Time','Etc/GMT+5'],['CT','Central Time','America/Chicago'],
- ['CST','China Standard Time','Asia/Shanghai'],['MST','Mountain Standard Time','Etc/GMT+7'],['MDT','Mountain Daylight Time','Etc/GMT+6'],['MT','Mountain Time','America/Denver'],
- ['GMT','Greenwich Mean Time','UTC'],['UTC','Coordinated Universal Time','UTC'],['BST','British Summer Time','Etc/GMT-1'],
- ['CET','Central European Time','Etc/GMT-1'],['CEST','Central European Summer Time','Etc/GMT-2'],
- ['EET','Eastern European Time','Etc/GMT-2'],['EEST','Eastern European Summer Time','Etc/GMT-3'],
- ['AST','Arabia Standard Time','Asia/Riyadh'],['AST','Atlantic Standard Time','Etc/GMT+4'],
+// Both seasonal abbreviations resolve to the same regional clock.
+const families=[
+ ['GST','Gulf Standard Time','Asia/Dubai'],
+ ['PT','Pacific Time','America/Los_Angeles','PST','PDT','Pacific Standard Time','Pacific Daylight Time'],
+ ['ET','Eastern Time','America/New_York','EST','EDT','Eastern Standard Time','Eastern Daylight Time'],
+ ['CT','Central Time','America/Chicago','CST','CDT','Central Standard Time','Central Daylight Time'],
+ ['CST','China Standard Time','Asia/Shanghai'],
+ ['MT','Mountain Time','America/Denver','MST','MDT','Mountain Standard Time','Mountain Daylight Time'],
+ ['GMT','United Kingdom','Europe/London','GMT','BST','Greenwich Mean Time','British Summer Time'],
+ ['CET','Central Europe','Europe/Paris','CET','CEST','Central European Time','Central European Summer Time'],
+ ['EET','Eastern Europe','Europe/Athens','EET','EEST','Eastern European Time','Eastern European Summer Time'],
+ ['AST','Arabia Standard Time','Asia/Riyadh'],
+ ['AT','Atlantic Time','America/Halifax','AST','ADT','Atlantic Standard Time','Atlantic Daylight Time'],
  ['IST','India Standard Time','Asia/Kolkata'],['PKT','Pakistan Standard Time','Asia/Karachi'],
  ['UZT','Uzbekistan Time','Asia/Tashkent'],['TJT','Tajikistan Time','Asia/Dushanbe'],
  ['MSK','Moscow Time','Europe/Moscow'],['TRT','Türkiye Time','Europe/Istanbul'],
  ['JST','Japan Standard Time','Asia/Tokyo'],['KST','Korea Standard Time','Asia/Seoul'],
  ['SGT','Singapore Time','Asia/Singapore'],['HKT','Hong Kong Time','Asia/Hong_Kong'],
- ['AEST','Australian Eastern Standard Time','Etc/GMT-10'],['AEDT','Australian Eastern Daylight Time','Etc/GMT-11'],
- ['NZST','New Zealand Standard Time','Etc/GMT-12'],['NZDT','New Zealand Daylight Time','Etc/GMT-13'],
+ ['AET','Sydney','Australia/Sydney','AEST','AEDT','Australian Eastern Standard Time','Australian Eastern Daylight Time'],
+ ['NZT','New Zealand','Pacific/Auckland','NZST','NZDT','New Zealand Standard Time','New Zealand Daylight Time'],
  ['HST','Hawaii Standard Time','Pacific/Honolulu'],['SAST','South Africa Standard Time','Africa/Johannesburg'],
- ['BRT','Brasília Time','America/Sao_Paulo'],['NPT','Nepal Time','Asia/Kathmandu']
-].map(([code,title,z])=>[code,'',z,null,null,title,'','tz:'+code+':'+z])
+ ['BRT','Brasília Time','America/Sao_Paulo'],['NPT','Nepal Time','Asia/Kathmandu'],
+ ['AKT','Alaska','America/Anchorage','AKST','AKDT','Alaska Standard Time','Alaska Daylight Time'],
+ ['ACT','Adelaide','Australia/Adelaide','ACST','ACDT','Australian Central Standard Time','Australian Central Daylight Time'],
+ ['WET','Lisbon','Europe/Lisbon','WET','WEST','Western European Time','Western European Summer Time'],
+ ['EGT','Egypt','Africa/Cairo','EET','EEST','Eastern European Time','Eastern European Summer Time'],
+ ['IT','Israel','Asia/Jerusalem','IST','IDT','Israel Standard Time','Israel Daylight Time']
+]
+const zoneList=families.map(([code,title,z])=>[code,'',z,null,null,title,'','region:'+z])
+const familyFor=c=>c[7]==='region:'+c[2]?families.find(f=>f[2]===c[2]):null
+const summerCache=new Map()
+function activeCode(c,t){
+ const f=familyFor(c)
+ if(!f||!f[3]||c[0]!==f[0]||c[6])return c[0]
+ const cached=summerCache.get(c[2])
+ if(cached?.t===t)return cached.code
+ const [dst]=JSON.parse(Native.transition(c[2],t))
+ const code=dst===undefined?f[0]:dst?f[4]:f[3]
+ summerCache.set(c[2],{t,code})
+ return code
+}
+function matchZones(k){
+ return zoneList.filter((c,i)=>known(c[2])&&families[i].some((value,j)=>j!==2&&(j===0||j===3||j===4?normalize(value)===k:normalize(value).includes(k))))
+}
+function zoneLabel(c){
+ const f=familyFor(c)
+ return f?.[3]?f[3]+' / '+f[4]+' · '+f[1]:c[5]
+}
 function nearest(lat,lon,accuracy){
  if(!Number.isFinite(lat)||!Number.isFinite(lon)||accuracy>20000)return []
  const list=[]
@@ -99,5 +127,5 @@ function localMenu(){
   (!state.home&&key===(state.locationMode||'auto')?'✓ ':'')+title,()=>select(key)
  ]),...cityOptions().map(c=>[(state.home&&same(c,state.home)?'✓ ':'')+flag(c)+name(c),()=>select('phone',c.slice(0,8))])],localZone())
 }
-function allZones(){sheet(T(9),zoneList.filter(c=>known(c[2])).map(c=>[c[0]+' · '+c[5]+' (UTC'+difference(offset(instant,c[2]))+')',()=>pick(results.push(c)-1)]))}
+function allZones(){sheet(T(9),zoneList.filter(c=>known(c[2])).map(c=>[name(c)+' · '+zoneLabel(c)+' (UTC'+difference(offset(instant,c[2]))+')',()=>pick(results.push(c)-1)]))}
 

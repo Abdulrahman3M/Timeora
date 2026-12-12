@@ -36,3 +36,15 @@ if(process.argv[2]){
  console.log(prefs.cities.map(c=>c[0]).join(', '))
 }
 console.log('Backup round trip, validation and local suggestions passed')
+const {offset}=require('./assets/time.js')
+sandbox.normalize=s=>s.toLowerCase().replaceAll(' ','')
+sandbox.Native={transition:(z,t)=>JSON.stringify([offset(t,z)>-480])}
+const pacific=sandbox.matchZones('pst')[0]
+assert.equal(pacific[2],'America/Los_Angeles')
+assert.equal(sandbox.matchZones('pdt')[0][7],pacific[7])
+for(const [month,minutes,code] of [[0,-480,'PST'],[6,-420,'PDT']]){
+ const t=Date.UTC(2026,month,15)
+ assert.equal(offset(t,pacific[2]),minutes)
+ assert.equal(sandbox.activeCode(pacific,t),code)
+ assert.equal(offset(t,sandbox.matchZones('gst')[0][2]),240)
+}
