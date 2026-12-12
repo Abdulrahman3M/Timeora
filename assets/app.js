@@ -376,7 +376,7 @@ function settings(){
  row('lines',L('Row density','كثافة الصفوف'),()=>change('compact',!state.compact),state.compact?L('Compact','مضغوط'):L('Standard','قياسي'))
  option('sort',L('Sort order','الترتيب'),sorts(),'sort')
  html+='<h3>'+L('Privacy','الخصوصية')+'</h3>'
- row('grid',L('About','حول التطبيق'),()=>sheet('Timeora · 1.0',[],L('Offline · No ads or analytics','دون إنترنت أو إعلانات أو تتبع')+'\n'+data()[0].toLocaleString(locale)+' '+L('places','مكان')+' · '+data()[1].length+' '+L('regions','دولة وإقليم')+'\nGeoNames · geonames.org · CC BY 4.0\n'+L('Daylight is approximate. Time rules follow your device.','ضوء النهار تقريبي وقواعد التوقيت تتبع جهازك.')),'1.0')
+ row('grid',L('About','حول التطبيق'),()=>sheet('Timeora v1.0.1',[],L('Offline · No ads or analytics','دون إنترنت أو إعلانات أو تتبع')+'\n'+data()[0].toLocaleString(locale)+' '+L('places','مكان')+' · '+data()[1].length+' '+L('regions','دولة وإقليم')+'\nGeoNames · geonames.org · CC BY 4.0\n'+L('Daylight is approximate. Time rules follow your device.','ضوء النهار تقريبي وقواعد التوقيت تتبع جهازك.')),'Timeora v1.0.1')
  row('remove',L('Remove all saved places','حذف كل الأماكن المحفوظة'),()=>sheet(L('Remove all saved places?','حذف كل الأماكن المحفوظة؟'),[[L('Delete','حذف'),()=>{state.cities=[];save();go('home')},'danger']],L('Your settings will stay unchanged.','لن تتغير إعداداتك.')),'','danger')
  main.innerHTML=html
  main.querySelectorAll('button').forEach(b=>b.onclick=handlers[b.dataset.id])
@@ -395,4 +395,3 @@ function receive(){
 }
 go('home');receive()
 setInterval(()=>{if(live&&!drag&&page==='home'&&overlay.hidden){instant=Date.now();update()}},10000)
-
