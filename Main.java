@@ -23,12 +23,15 @@ public class Main extends Activity {
   super.onCreate(b);
   web=new WebView(this);
   web.setBackgroundColor(0xff12161b);
-  web.setOnApplyWindowInsetsListener((v,i)->{
+  FrameLayout frame=new FrameLayout(this);
+  frame.addView(web);
+  frame.setBackgroundColor(0xff12161b);
+  frame.setOnApplyWindowInsetsListener((v,i)->{
    v.setPadding(i.getSystemWindowInsetLeft(),i.getSystemWindowInsetTop(),i.getSystemWindowInsetRight(),i.getSystemWindowInsetBottom());
    return i.consumeSystemWindowInsets();
   });
   if(Build.VERSION.SDK_INT>=30)getWindow().setDecorFitsSystemWindows(false);
-  setContentView(web);
+  setContentView(frame);
   WebSettings s=web.getSettings();
   s.setJavaScriptEnabled(true);
   s.setAllowContentAccess(false);
