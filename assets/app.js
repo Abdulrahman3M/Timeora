@@ -85,13 +85,71 @@ function render(){
  if(state.sort===1)items.sort((a,b)=>name(a).localeCompare(name(b)))
  if(state.sort===2)items.sort((a,b)=>offset(instant,a[2])-offset(instant,b[2]))
  main.innerHTML=items.map((c,i)=>'<article><div class="pair"><button class="city" onclick="detail('+i+')">'+esc(name(c))+'</button><button class="clock" onclick="edit('+i+',false)"></button></div><div class="line meta" onclick="detail('+i+')"><span></span><span></span></div><input type="range" min="0" max="1439" aria-label="'+esc(name(c))+'" oninput="slide('+i+',+this.value)" onchange="update()"></article>').join('')
- main.querySelectorAll('article').forEach((el,i)=>{
-  let x,y
-  el.ontouchstart=e=>{x=e.touches[0].clientX;y=e.touches[0].clientY;drag=e.target.tagName==='INPUT'}
-  el.ontouchend=e=>{if(!drag&&x-e.changedTouches[0].clientX>85&&Math.abs(y-e.changedTouches[0].clientY)<46)remove(items[i]);drag=false}
-  el.ontouchcancel=()=>drag=false
- })
+ main.querySelectorAll('article').forEach(bindRow)
  update()
+}
+function bindRow(el,index){
+ let start,hold,frame,active=false,y,origin,scroll,rows,target
+ function draw(){
+  if(!active)return
+  const bounds=main.getBoundingClientRect()
+  if(y<bounds.top+40)main.scrollTop-=7
+  if(y>bounds.bottom-40)main.scrollTop+=7
+  const delta=y-start.clientY+main.scrollTop-scroll
+  el.style.transform='translateY('+delta+'px)'
+  const center=origin+delta
+  target=rows.filter(r=>r.el!==el&&r.center<center).length
+  rows.forEach((r,j)=>{
+   if(j===index)return
+   const shift=j>index&&j<=target?-1:j<index&&j>=target?1:0
+   r.el.style.transform='translateY('+shift*el.offsetHeight+'px)'
+  })
+  frame=requestAnimationFrame(draw)
+ }
+ function finish(commit){
+  clearTimeout(hold);cancelAnimationFrame(frame)
+  start=null;drag=false
+  if(!active)return
+  active=false
+  el.classList.remove('moving')
+  rows.forEach(r=>r.el.style.transform='')
+  if(commit&&index!==target){
+   const next=items.slice()
+   next.splice(target,0,next.splice(index,1)[0])
+   state.cities=next;state.sort=0
+   save();render()
+  }
+ }
+ el.oncontextmenu=e=>e.preventDefault()
+ el.ontouchstart=e=>{
+  if(e.touches.length!==1)return finish(false)
+  if(e.target.tagName==='INPUT'){drag=true;return}
+  start=e.touches[0];y=start.clientY
+  hold=setTimeout(()=>{
+   scroll=main.scrollTop
+   rows=Array.from(main.querySelectorAll('article'),node=>{
+    const box=node.getBoundingClientRect()
+    return {el:node,center:box.top+box.height/2}
+   })
+   origin=rows[index].center
+   el.classList.add('moving')
+   active=drag=true;draw()
+  },420)
+ }
+ el.addEventListener('touchmove',e=>{
+  if(!start)return
+  if(e.touches.length!==1)return finish(false)
+  y=e.touches[0].clientY
+  if(active)e.preventDefault()
+  else if(Math.hypot(e.touches[0].clientX-start.clientX,y-start.clientY)>9)clearTimeout(hold)
+ },{passive:false})
+ el.ontouchend=e=>{
+  const p=e.changedTouches[0]
+  if(active)e.preventDefault()
+  else if(start&&start.clientX-p.clientX>85&&Math.abs(start.clientY-p.clientY)<46)remove(items[index])
+  finish(true)
+ }
+ el.ontouchcancel=()=>finish(false)
 }
 function update(skip=-1){
  const ref=state.cities[0];if(!ref||page!=='home')return
