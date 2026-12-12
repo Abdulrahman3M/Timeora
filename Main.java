@@ -4,6 +4,7 @@ import android.appwidget.*;
 import android.content.*;
 import android.content.res.AssetFileDescriptor;
 import android.net.Uri;
+import android.location.*;
 import android.os.*;
 import android.provider.CalendarContract;
 import android.view.*;
@@ -18,6 +19,89 @@ import org.json.*;
 
 public class Main extends Activity {
  WebView web;
+ LocationListener listener;
+ void stopLocation(){
+  if(listener!=null){
+   getSystemService(LocationManager.class).removeUpdates(listener);
+   listener=null;
+  }
+ }
+ void locate(){
+  if(checkSelfPermission(android.Manifest.permission.ACCESS_COARSE_LOCATION)!=0){
+   requestPermissions(new String[]{android.Manifest.permission.ACCESS_COARSE_LOCATION},42);
+   return;
+  }
+  stopLocation();
+  LocationManager lm=getSystemService(LocationManager.class);
+  listener=new LocationListener(){
+   public void onLocationChanged(Location l){
+    if(listener!=this||l==null||SystemClock.elapsedRealtime()-l.getElapsedRealtimeNanos()/1000000>600000)return;
+    stopLocation();
+    web.evaluateJavascript("located("+l.getLatitude()+","+l.getLongitude()+","+l.getAccuracy()+")",null);
+   }
+   public void onProviderEnabled(String p){}
+   public void onProviderDisabled(String p){}
+   public void onStatusChanged(String p,int s,Bundle b){}
+  };
+  LocationListener current=listener;
+  boolean started=false;
+  for(String provider:new String[]{"fused",LocationManager.NETWORK_PROVIDER,LocationManager.PASSIVE_PROVIDER}){
+   try{
+    if(!lm.isProviderEnabled(provider))continue;
+    Location last=lm.getLastKnownLocation(provider);
+    current.onLocationChanged(last);
+    if(listener==null)return;
+    lm.requestLocationUpdates(provider,0,0,current,Looper.getMainLooper());
+    started=true;
+   }catch(IllegalArgumentException|SecurityException ignored){}
+  }
+  web.postDelayed(()->{
+   if(listener==current){stopLocation();web.evaluateJavascript("located()",null);}
+  },started?12000:0);
+ }
+ @Override public void onRequestPermissionsResult(int code,String[] permissions,int[] grants){
+  super.onRequestPermissionsResult(code,permissions,grants);
+  if(code==42){
+   if(grants.length>0&&grants[0]==0)locate();
+   else web.evaluateJavascript("located()",null);
+  }
+ }
+ @Override protected void onStop(){stopLocation();super.onStop();}
+ private static final int EXPORT=40,IMPORT=41;
+ private void fileResult(String result){
+  runOnUiThread(()->{
+   if(!isDestroyed()&&!isFinishing())web.evaluateJavascript("fileResult("+JSONObject.quote(result)+")",null);
+  });
+ }
+ @Override protected void onActivityResult(int request,int status,Intent intent){
+  super.onActivityResult(request,status,intent);
+  if((request!=EXPORT&&request!=IMPORT)||status!=RESULT_OK||intent==null||intent.getData()==null)return;
+  Uri uri=intent.getData();
+  if(!"content".equals(uri.getScheme())){fileResult("error");return;}
+  new Thread(()->{
+   try{
+    if(request==EXPORT){
+     String json=prefs(this).getString("export",null);
+     if(json==null)throw new IOException();
+     try(OutputStream out=getContentResolver().openOutputStream(uri,"wt")){
+      out.write(json.getBytes("UTF-8"));
+     }
+     fileResult("saved");
+    }else{
+     try(InputStream in=getContentResolver().openInputStream(uri)){
+      ByteArrayOutputStream bytes=new ByteArrayOutputStream();
+      byte[] buf=new byte[8192];int n;
+      while((n=in.read(buf))!=-1){
+       if(bytes.size()+n>4194304)throw new IOException();
+       bytes.write(buf,0,n);
+      }
+      fileResult("json:"+bytes.toString("UTF-8"));
+     }
+    }
+   }catch(Exception error){fileResult("error");}
+   finally{if(request==EXPORT)prefs(this).edit().remove("export").apply();}
+  }).start();
+ }
  static SharedPreferences prefs(Context c){return c.getSharedPreferences("timeora",0);}
  public void onCreate(Bundle b){
   super.onCreate(b);
@@ -46,6 +130,23 @@ public class Main extends Activity {
  public void onBackPressed(){web.evaluateJavascript("back()",r->{if(!"true".equals(r))finish();});}
  public void onDestroy(){web.destroy();super.onDestroy();}
  class Bridge {
+  @JavascriptInterface public String phoneZone(){return TimeZone.getDefault().getID();}
+  @JavascriptInterface public boolean allowed(){return checkSelfPermission(android.Manifest.permission.ACCESS_COARSE_LOCATION)==0;}
+  @JavascriptInterface public void detect(){runOnUiThread(()->locate());}
+  @JavascriptInterface public void backup(String payload){
+   runOnUiThread(()->{
+    boolean export=!payload.isEmpty();
+    Intent i=new Intent(export?Intent.ACTION_CREATE_DOCUMENT:Intent.ACTION_OPEN_DOCUMENT);
+    i.addCategory(Intent.CATEGORY_OPENABLE).setType(export?"application/json":"*/*");
+    if(export){
+     if(payload.getBytes(java.nio.charset.StandardCharsets.UTF_8).length>4194304){fileResult("error");return;}
+     prefs(Main.this).edit().putString("export",payload).apply();
+     i.putExtra(Intent.EXTRA_TITLE,"Timeora-"+LocalDate.now()+".json");
+    }
+    try{startActivityForResult(i,export?EXPORT:IMPORT);}
+    catch(ActivityNotFoundException error){fileResult("error");}
+   });
+  }
   @JavascriptInterface public void pickTime(int hour,int minute,boolean military,boolean light,String language){
    runOnUiThread(()->{
     if(isFinishing()||isDestroyed())return;
