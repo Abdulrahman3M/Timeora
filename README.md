@@ -43,10 +43,11 @@ python -B check_catalog.py
 python -B build.py
 ```
 
-Run marketing.ps1 in PowerShell 7 on Windows to compose the five 1080 × 1920 English store images from the Android screenshots in Marketing/Screens.
+Run marketing.ps1 in PowerShell 7 on Windows to compose the four 1080 × 1920 English store images from the Android screenshots in Marketing/Screens.
 
 ## Design and verification
 
 The supplied Savvy Time screenshots guided the dark palette, action placement, daylight bars, modal sheet and layout. The 1080-pixel frames were compared against a 1080 × 2400 Android 14 emulator at 420 dpi. Craft Anything 0.7.0 android-package-show inspected the provided base package. Its manifest identified separate world and focus widgets. No original executable or bundled city data is distributed here.
 
 Reference implementations reviewed include [Phil’s Time](https://github.com/philnash/time.philna.sh) for the reference city and shareable state, [Timeconverter](https://github.com/MiguVT/Timeconverter) for multilingual search and appearance, and [timezone-converter](https://github.com/mlocati/timezone-converter) for synchronized timestamp views. The app omits advertising, subscriptions, crash analytics and links to the reference publisher. No store listing or support address has been configured.
+
