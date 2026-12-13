@@ -87,8 +87,8 @@ function track(c){
 function render(){
  items=state.cities.slice()
  if(!items.length){main.innerHTML='<div class="empty">'+icon('clock')+'<h2>'+L('Your world clock','ساعتك العالمية')+'</h2><button onclick="go(\'add\')">＋ '+L('Add location','إضافة مكان')+'</button></div>';foot.innerHTML='';return}
- if(state.sort===1)items.sort((a,b)=>name(a).localeCompare(name(b)))
- if(state.sort===2)items.sort((a,b)=>offset(instant,a[2])-offset(instant,b[2]))
+ if(state.sort===1||state.sort===3)items.sort((a,b)=>(state.sort===3?-1:1)*name(a).localeCompare(name(b),locale))
+ if(state.sort===2||state.sort===4)items.sort((a,b)=>(state.sort===4?-1:1)*(offset(instant,a[2])-offset(instant,b[2])))
  main.innerHTML=groupBoard((c,i,hidden=false)=>'<article'+(hidden===true?' hidden':'')+'><div class="pair"><button class="city" onclick="detail('+i+')">'+esc(name(c))+'</button><button class="clock" onclick="edit('+i+',false)"></button></div><div class="line meta" onclick="detail('+i+')"><span></span><span></span></div><input type="range" min="0" max="1439" aria-label="'+esc(name(c))+'" oninput="slide('+i+',+this.value)" onchange="update()"></article>')
  main.querySelectorAll('article').forEach(bindRow)
  update()
@@ -333,7 +333,7 @@ function custom(){
 }
 const themes=()=>[L('Dark','داكن'),L('Light','فاتح'),L('System','حسب النظام')]
 const sliders=()=>[L('Daylight','ضوء النهار'),L('Working hours','ساعات العمل'),L('Plain','بسيط'),L('Hidden','مخفي')]
-const sorts=()=>[L('Manual','يدوي'),L('Name','الاسم'),L('Time difference','فرق التوقيت')]
+const sorts=()=>[L('Manual','يدوي'),L('Name','الاسم')+' ↑',L('Time difference','فرق التوقيت')+' (GMT ↑)',L('Reverse alphabetical','الاسم تنازليًا'),L('Reverse GMT offset','فرق التوقيت تنازليًا (GMT)')]
 const fields=()=>[L('Date','التاريخ'),L('Time zone','المنطقة الزمنية'),L('Time difference','فرق التوقيت'),L('Country flag','علم الدولة'),L('Country','الدولة')]
 function change(k,v){state[k]=v;save();go('settings')}
 function options(k,title,labels){sheet(title,labels.map((x,i)=>[(state[k]===i?'✓ ':'')+x,()=>change(k,i)]))}

@@ -27,7 +27,7 @@ function parseBackup(text){
  }
  check(Array.isArray(data.cities))
  check(Object.hasOwnProperty.call(languages,data.lang)&&typeof data.lang==='string')
- check(number(data.theme,2)&&number(data.slider,3)&&number(data.sort,2))
+ check(number(data.theme,2)&&number(data.slider,3)&&number(data.sort,4))
  check(number(data.start,23)&&number(data.end,24)&&data.start<data.end)
  check(typeof data.compact==='boolean'&&typeof data.mil==='boolean')
  check(Array.isArray(data.details)&&data.details.length===5&&data.details.every(x=>typeof x==='boolean'))
