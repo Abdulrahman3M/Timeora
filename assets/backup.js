@@ -31,9 +31,11 @@ function parseBackup(text){
  check(number(data.start,23)&&number(data.end,24)&&data.start<data.end)
  check(typeof data.compact==='boolean'&&typeof data.mil==='boolean')
  check(Array.isArray(data.details)&&data.details.length===5&&data.details.every(x=>typeof x==='boolean'))
+ const variants=data.variants??[false,false,false],suggest=data.suggest??false
+ check(Array.isArray(variants)&&variants.length===3&&variants.every(x=>typeof x==='boolean')&&typeof suggest==='boolean')
  const locationMode=data.locationMode||'auto'
  check(['phone','auto','network','gps'].includes(locationMode))
- return {cities:data.cities.map(place),home:data.home===null?null:place(data.home),locationMode,groups,grouped,foldOther,
+ return {variants,suggest,cities:data.cities.map(place),home:data.home===null?null:place(data.home),locationMode,groups,grouped,foldOther,
   lang:data.lang,mil:data.mil,compact:data.compact,theme:data.theme,slider:data.slider,
   sort:data.sort,start:data.start,end:data.end,details:data.details}
 }

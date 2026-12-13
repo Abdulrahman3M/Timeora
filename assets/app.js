@@ -25,7 +25,7 @@ const popular=[
  ['Cairo','EG','Africa/Cairo',30.04,31.24,'','القاهرة']]
 const device=Intl.DateTimeFormat().resolvedOptions().timeZone
 const zoneCity=z=>[z.split('/').pop().replaceAll('_',' '),'',z,null,null]
-const state={groups:[],grouped:false,foldOther:false,cities:[],home:null,mil:false,compact:false,lang:'auto',theme:0,sort:0,slider:0,start:9,end:17,details:[true,false,true,true,true],...JSON.parse(Native.load())}
+const state={variants:[false,false,false],suggest:false,groups:[],grouped:false,foldOther:false,cities:[],home:null,mil:false,compact:false,lang:'auto',theme:0,sort:0,slider:0,start:9,end:18,details:[true,false,true,true,true],...JSON.parse(Native.load())}
 const languages={auto:'Auto',ar:'العربية',zh:'简体中文',en:'English',fr:'Français',de:'Deutsch',id:'Bahasa Indonesia',it:'Italiano',ja:'日本語',ko:'한국어',pt:'Português',ru:'Русский',es:'Español',tg:'Тоҷикӣ',tr:'Türkçe',uk:'Українська',uz:'O‘zbekcha'}
 let locale=state.lang&&state.lang!=='auto'?state.lang:navigator.language.split('-')[0]
 state.ar=locale==='ar'
@@ -37,14 +37,14 @@ function L(en,ar){
 }
 const save=()=>Native.save(JSON.stringify(state))
 const name=c=>String(state.ar&&c[6]?c[6]:activeCode(c,instant))
-const flag=c=>c[1]?Array.from(c[1],l=>String.fromCodePoint(127397+l.charCodeAt(0))).join('')+' ':''
+const flag=c=>state.details[3]&&c[1]?Array.from(c[1],l=>String.fromCodePoint(127397+l.charCodeAt(0))).join('')+' ':''
 const regions=['en','ar',locale].map(lang=>new Intl.DisplayNames([lang],{type:'region'}))
 const country=c=>c[1]?regions[2].of(c[1]):c[2]
 const desc=c=>familyFor(c)?zoneLabel(c)+' · UTC'+difference(offset(instant,c[2])):[c[5]!==c[0]?c[5]:'',country(c)].filter(Boolean).join(', ')
 let page='home',instant=Date.now(),live=true,actions=[],timer,items=[],catalog,results=[],drag=false
 function notify(s){$('#toast').textContent=s;clearTimeout(timer);timer=setTimeout(()=>$('#toast').textContent='',2700)}
 function closeSheet(){overlay.hidden=true}
-function back(){if(!overlay.hidden)closeSheet();else if(page!=='home')go('home');else return false;return true}
+function back(){if(!overlay.hidden)closeSheet();else if(['details','slider'].includes(page))go('settings');else if(page!=='home')go('home');else return false;return true}
 overlay.onclick=e=>{if(e.target===overlay)closeSheet()}
 function sheet(title,options,info='',body=''){
  actions=options.map(o=>o[1])
@@ -60,13 +60,16 @@ function go(p){
  document.documentElement.dir=L('ltr','rtl');document.documentElement.lang=locale
  document.body.className=(state.theme===1||state.theme===2&&matchMedia('(prefers-color-scheme:light)').matches?'light ':'')+(state.compact?'compact':'')
  const home=p==='home'
- head.innerHTML=(home?'<div>'+bar('add',L('Add location','إضافة مكان'),"go('add')")+bar('grid',G(0),'manageGroups()')+'</div>':bar('back',L('Back','رجوع'),"go('home')"))+
- '<strong>'+(home?'Timeora':p==='add'?L('Add location','إضافة مكان'):L('Settings','الإعدادات'))+'</strong>'+
+ head.innerHTML=(home?'<div>'+bar('add',L('Add location','إضافة مكان'),"go('add')")+bar('grid',G(0),'manageGroups()')+'</div>':bar('back',L('Back','رجوع'),'back()'))+
+ '<strong>'+(home?'Timeora':p==='details'?L('Place details','تفاصيل المكان'):p==='slider'?L('Time slider','شريط الوقت'):p==='add'?L('Add location','إضافة مكان'):L('Settings','الإعدادات'))+'</strong>'+
  (home?'<div>'+bar('share',L('Share','مشاركة'),'share()')+bar('settings',L('Settings','الإعدادات'),"go('settings')")+'</div>':'')
  foot.innerHTML=''
  if(home)render()
  else if(p==='settings')settings()
- else addPage()
+ else if(p==='details'||p==='slider'){
+  displayPage()
+  if((!state.home||state.home[2]!==localZone())&&state.locationMode!=='phone'&&Native.allowed())Native.detect(state.locationMode||'auto')
+ }else addPage()
 }
 const pad=n=>String(n).padStart(2,'0')
 function clock(t,z){
@@ -74,10 +77,15 @@ function clock(t,z){
  return (state.mil?pad(h):h%12||12)+':'+pad(d.getUTCMinutes())+(state.mil?'':h<12?L(' am',' ص'):L(' pm',' م'))
 }
 function date(t,z){return new Date(local(t,z)).toLocaleDateString(state.ar?'ar-EG-u-nu-latn':locale,{timeZone:'UTC',weekday:'short',month:'short',day:'numeric'})}
-function track(c){
+function track(c,t=instant){
  const night='#578bb8',day='#ffe69c'
  if(state.slider===2||(!state.slider&&c[3]==null))return 'var(--a)'
- const [a,b]=state.slider===1?[state.start*60,state.end*60]:sunlight(instant,c[2],c[3],c[4])
+ if(state.slider===1){
+  const rest='var(--muted)',x=state.start/24*100,y=state.end/24*100
+  if(!workday(c,new Date(local(t,c[2]))))return rest
+  return 'linear-gradient(to right,'+rest+' '+x+'%,var(--a) '+x+'% '+y+'%,'+rest+' '+y+'%)'
+ }
+ const [a,b]=sunlight(t,c[2],c[3],c[4])
  if(a===b)return night
  if(b-a>=1440)return day
  const wrap=a<0||b>1440,x=(wrap?b%1440:a)/14.4,y=(wrap?(a+1440)%1440:b)/14.4
@@ -89,7 +97,7 @@ function render(){
  if(!items.length){main.innerHTML='<div class="empty">'+icon('clock')+'<h2>'+L('Your world clock','ساعتك العالمية')+'</h2><button onclick="go(\'add\')">＋ '+L('Add location','إضافة مكان')+'</button></div>';foot.innerHTML='';return}
  if(state.sort===1||state.sort===3)items.sort((a,b)=>(state.sort===3?-1:1)*name(a).localeCompare(name(b),locale))
  if(state.sort===2||state.sort===4)items.sort((a,b)=>(state.sort===4?-1:1)*(offset(instant,a[2])-offset(instant,b[2])))
- main.innerHTML=groupBoard((c,i,hidden=false)=>'<article'+(hidden===true?' hidden':'')+'><div class="pair"><button class="city" onclick="detail('+i+')">'+esc(name(c))+'</button><button class="clock" onclick="edit('+i+',false)"></button></div><div class="line meta" onclick="detail('+i+')"><span></span><span></span></div><input type="range" min="0" max="1439" aria-label="'+esc(name(c))+'" oninput="slide('+i+',+this.value)" onchange="update()"></article>')
+ main.innerHTML='<div id="suggestion"></div>'+groupBoard((c,i,hidden=false)=>'<article'+(hidden===true?' hidden':'')+'><div class="pair"><button class="city" onclick="detail('+i+')">'+esc(name(c))+'</button><button class="clock" onclick="edit('+i+',false)"></button></div><div class="line meta" onclick="detail('+i+')"><span></span><span></span></div><input type="range" min="0" max="1439" aria-label="'+esc(name(c))+'" oninput="slide('+i+',+this.value)" onchange="update()"></article>')
  main.querySelectorAll('article').forEach(bindRow)
  update()
 }
@@ -159,18 +167,23 @@ function bindRow(el,index){
 }
 function update(skip=-1){
  const ref=state.cities[0];if(!ref||page!=='home')return
- const [showDate,zone,diff,flags,place]=state.details
+
  main.querySelectorAll('article').forEach((el,i)=>{
   if(el.hidden)return
   const c=items[i],z=c[2],d=new Date(local(instant,z)),range=el.querySelector('input')
   el.querySelector('.city').textContent=name(c)
   el.querySelector('.clock').textContent=clock(instant,z)
-  el.querySelector('span').textContent=(flags?flag(c):'')+[place?desc(c):'',zone?z:''].filter(Boolean).join(' · ')
-  el.querySelector('span:last-child').textContent=[diff&&c!==ref?difference(offset(instant,z)-offset(instant,ref[2])):'',showDate?date(instant,z):''].filter(Boolean).join(' | ')
+  const [left,right]=metadata(c,ref,instant)
+  el.querySelector('span').textContent=left
+  el.querySelector('span:last-child').textContent=right
   range.hidden=state.slider===3
   range.style.setProperty('--track',track(c))
   if(skip!==i)range.value=d.getUTCHours()*60+d.getUTCMinutes()
  })
+ const box=$('#suggestion'),key=Math.ceil(instant/900000)
+ if(skip===-1&&box.dataset.slot!==String(key)){
+  box.innerHTML=suggestion();box.dataset.slot=key
+ }
  foot.innerHTML='<button onclick="edit('+items.indexOf(ref)+',true)">'+icon('date')+date(instant,ref[2])+'</button><button class="'+(live?'':'active')+'" onclick="now()">'+icon('clock')+(live?L('Now','الآن'):L('Back to Now','العودة للآن'))+'</button>'
 }
 function now(){live=true;instant=Date.now();render()}
@@ -337,14 +350,83 @@ const sorts=()=>[L('Manual','يدوي'),L('Name','الاسم')+' ↑',L('Time di
 const fields=()=>[L('Date','التاريخ'),L('Time zone','المنطقة الزمنية'),L('Time difference','فرق التوقيت'),L('Country flag','علم الدولة'),L('Country','الدولة')]
 function change(k,v){state[k]=v;save();go('settings')}
 function options(k,title,labels){sheet(title,labels.map((x,i)=>[(state[k]===i?'✓ ':'')+x,()=>change(k,i)]))}
-function details(){
- sheet(L('Place details','تفاصيل المكان'),fields().map((x,i)=>[(state.details[i]?'✓ ':'○ ')+x,()=>{state.details[i]=!state.details[i];save();details()}]))
+function currentPlace(){
+ const z=localZone()
+ return [state.home,detected].find(c=>c&&c[2]===z)||popular.find(c=>c[2]===z&&c[0]===zoneCity(z)[0])||zoneCity(z)
+}
+function metadata(c,ref,t){
+ const [showDate,zone,diff,flags,place]=state.details,z=c[2]
+ const [relative,short,gmt]=state.variants
+ let label=''
+ if(zone&&(short||!place||!c[1])){
+  label=new Intl.DateTimeFormat(locale,{timeZone:z,timeZoneName:short?'short':'long'}).formatToParts(t).find(p=>p.type==='timeZoneName')?.value||z
+ }
+ const left=(flags?flag(c):'')+[place&&c[1]?desc(c):'',label].filter(Boolean).join(' · ')
+ const delta=Math.floor(local(t,z)/86400000)-Math.floor(local(Date.now(),z)/86400000)
+ const day=relative?new Intl.RelativeTimeFormat(locale,{numeric:'auto'}).format(delta,'day'):date(t,z)
+ const gap=gmt?'GMT'+difference(offset(t,z)):ref&&c!==ref?difference(offset(t,z)-offset(t,ref[2])):''
+ return [left,[diff?gap:'',showDate?day:''].filter(Boolean).join(' | ')]
+}
+function preference(k,v){
+ const scroll=main.scrollTop
+ if(typeof k==='number'){
+  state.details[k]=v!==2
+  if(k<3)state.variants[k]=v===1
+ }else state[k]=k==='suggest'?!state.suggest:v
+ save();displayPage();main.scrollTop=scroll
+}
+function toggleRow(title,key,on){
+ return '<button class="item" role="switch" aria-checked="'+on+'" onclick="preference('+key+','+(on?2:0)+')"><span>'+title+'</span><i></i></button>'
+}
+function displayPage(){
+ const c=currentPlace(),ref=state.cities[0],t=live?Date.now():instant
+
+ let sample=t
+ if(page==='slider'&&state.slider===1){
+  while(!workday(c,new Date(local(sample,c[2]))))sample+=86400000
+ }
+ const [left,right]=metadata(c,ref,sample),d=new Date(local(sample,c[2]))
+ const caption=page==='slider'&&state.slider===1?' · '+date(sample,c[2]):''
+ const preview='<h3>'+L('Preview','معاينة')+caption+'</h3><article><div class="pair"><button class="city" disabled>'+esc(name(c))+'</button><button class="clock" disabled>'+clock(sample,c[2])+'</button></div><div class="line meta"><span>'+esc(left)+'</span><span>'+esc(right)+'</span></div>'+
+ (state.slider===3?'':'<input type="range" disabled max="1439" value="'+(d.getUTCHours()*60+d.getUTCMinutes())+'" style="--track:'+track(c,sample)+'">')+'</article>'
+ let html=preview
+ if(page==='details'){
+  const labels=fields(),off=L('Off','إيقاف')
+  const choices=[[L('Exact','محدد'),L('Relative','نسبي')],[L('Full','كامل'),L('Short','مختصر')],[L('Ahead/Behind','تقدّم أو تأخر'),L('GMT offset','فرق غرينتش')]]
+  choices.forEach((pair,i)=>{
+   const selected=state.details[i]?+state.variants[i]:2
+   html+='<h3>'+labels[i]+'</h3><div class="segments">'+[...pair,off].map((x,j)=>'<button aria-pressed="'+(selected===j)+'" onclick="preference('+i+','+j+')">'+x+'</button>').join('')+'</div>'
+   if(i===1)html+='<p>'+L('Country replaces the full zone name for cities.','تظهر الدولة بدل اسم المنطقة الزمنية الكامل للمدن.')+'</p>'
+   if(i===2&&ref)html+='<p>'+L('Compared with','بالمقارنة مع')+' '+esc(name(ref))+'</p>'
+  })
+  html+=toggleRow(labels[3],3,state.details[3])+toggleRow(labels[4],4,state.details[4])
+ }else html=sliderSettings(preview)
+ main.innerHTML='<div class="preferences">'+html+'</div>'
+}
+function sliderSettings(preview){
+ const list=sliders()
+ list[2]+=' · '+L('Standard','قياسي')
+ list[3]+=' · '+L('Off','إيقاف')
+ let html=[3,2,0,1].map(i=>'<button class="item" aria-pressed="'+(state.slider===i)+'" onclick="preference(\'slider\','+i+')"><span>'+list[i]+'</span>'+(state.slider===i?'<b class="accent">✓</b>':'')+'</button>').join('')
+ html+=preview+toggleRow(L('Best time','أفضل وقت'),"'suggest'",state.suggest)
+ html+='<p>'+L('For two or more places, suggest a shared 30-minute meeting or the closest compromise.','لمكانين أو أكثر، نقترح موعدًا مشتركًا لمدة 30 دقيقة أو أقرب بديل مناسب.')+'</p>'
+ if(state.slider===1){
+  html+='<p>'+L('Working hours follow each place’s local workdays.','ساعات العمل حسب أيام الدوام والتوقيت المحلي لكل مكان.')+'</p>'
+  for(const k of ['start','end'])html+='<button class="item" onclick="hours()"><span>'+(k==='start'?L('Start','البداية'):L('End','النهاية'))+'</span><bdi class="accent">'+pad(state[k])+':00</bdi>›</button>'
+ }
+ return html
+}
+function suggestion(){
+ if(!state.suggest||items.length<2)return ''
+ const ref=state.cities[0],slot=meeting(instant,items,state.start,state.end)
+ const title=slot.worst?L('Closest compromise','أقرب بديل'):L('Best time','أفضل وقت')
+ return '<button class="item" onclick="setTime('+slot.time+')">'+icon('clock')+'<span>'+title+'<small>'+esc(name(ref))+' · '+date(slot.time,ref[2])+'</small></span><bdi class="accent">'+clock(slot.time,ref[2])+'</bdi>›</button>'
 }
 function hours(){
  sheet(L('Working hours','ساعات العمل'),[[L('Save','حفظ'),()=>{
   const a=+$('#start').value,b=+$('#end').value
   if(b<=a)return notify(L('End must follow start','اختر نهاية بعد البداية'))
-  state.start=a;state.end=b;state.slider=1;save();go(page)
+  state.start=a;state.end=b;state.slider=1;save();if(page==='slider')displayPage();else go(page)
  }]],L('Local hours in every city','الساعات المحلية في كل مدينة'),['start','end'].map((k,i)=>'<label>'+(i?L('End','النهاية'):L('Start','البداية'))+'<select id="'+k+'">'+Array.from({length:24},(_,j)=>'<option value="'+(j+i)+'" '+(j+i===state[k]?'selected':'')+'>'+pad(j+i)+':00</option>').join('')+'</select></label>').join(''))
 }
 function settings(){
@@ -380,8 +462,8 @@ function settings(){
  row('clock',format,()=>sheet(format,formats.map((label,i)=>[
   (!!state.mil===!!i?'✓ ':'')+label,()=>change('mil',!!i)
  ])),formats[+!!state.mil])
- row('lines',L('Place details','تفاصيل المكان'),details)
- option('slider',L('Time slider','شريط الوقت'),sliders(),'settings')
+ row('lines',L('Place details','تفاصيل المكان'),()=>go('details'))
+ row('settings',L('Time slider','شريط الوقت'),()=>go('slider'),sliders()[state.slider])
  row('clock',L('Working hours','ساعات العمل'),hours,pad(state.start)+':00 – '+pad(state.end)+':00')
  row('lines',L('Row density','كثافة الصفوف'),()=>change('compact',!state.compact),state.compact?L('Compact','مضغوط'):L('Standard','قياسي'))
  option('sort',L('Sort order','الترتيب'),sorts(),'sort')
@@ -409,4 +491,4 @@ function receive(){
  }catch{}
 }
 go('home');receive()
-setInterval(()=>{if(live&&!drag&&page==='home'&&overlay.hidden){instant=Date.now();update()}},10000)
+setInterval(()=>{if(live&&!drag&&overlay.hidden&&page==='home'){instant=Date.now();update()}},10000)

@@ -69,3 +69,14 @@ section input,section select{margin-top:6px;color:var(--text)}
 .members input[type=checkbox]{margin:0;width:21px;height:21px;min-height:0;accent-color:var(--a);flex:none}
 .members bdi{overflow-wrap:anywhere}
 @media(max-width:320px){header button{min-width:40px;padding:0 7px}header strong{font-size:16px}}
+
+.preferences p{padding:0;margin:10px 15px 18px;color:var(--muted);font-size:14px;line-height:1.5}
+.segments{display:flex;margin:10px 14px 16px;border:1px solid var(--muted);border-radius:26px;overflow:hidden}
+.segments button{flex:1;padding:4px;font-size:14px;overflow-wrap:anywhere}
+.segments button+button{border-inline-start:1px solid var(--muted)}
+.segments [aria-pressed=true]{background:var(--tag);font-weight:600}
+.item i{width:38px;background:var(--line);border-radius:16px;padding:3px}
+.item i:before{content:'';display:block;background:var(--text);width:18px;height:18px;border-radius:50%}
+.item[aria-checked=true] i{background:var(--a)}
+.item[aria-checked=true] i:before{margin-inline-start:auto;background:white}
+.preferences article button:disabled{opacity:1;color:var(--text)}

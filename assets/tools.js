@@ -89,10 +89,11 @@ function cityOptions(){
  return [...new Map([...localOptions,...popular.filter(c=>c[2]===z),...choices].filter(Boolean).map(c=>[normalize(c[0]),c])).values()]
 }
 function located(lat,lon,accuracy){
- if(state.home)return
+ if(state.home?.[2]===localZone())return
  const candidates=nearest(lat,lon,accuracy)
  localOptions=candidates.slice(0,5).map(r=>readBlock('@'+r.country)[r.index]).filter(c=>c&&known(c[2]))
  detected=localOptions[0]?.[2]===localZone()?localOptions[0]:null
+ if(page==='details'||page==='slider')return displayPage()
  if(page==='settings'){notify(detected?name(detected):T(2));return}
  if(page!=='add')return
  if(!detected)notify(T(2))
