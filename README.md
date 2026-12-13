@@ -1,6 +1,6 @@
 # Timeora
 
-An offline Android world clock and zone converter. Open Timeora v1.0.1.apk on Android 8 or newer with an updated Android System WebView. No internet, contacts or calendar permission is requested. Location is optional. Select Your City offers phone time zone only, automatic approximate positioning, network location, GPS, or a manual city. GPS requests precise permission only when selected. Sharing and calendar actions open external apps only on request.
+An offline Android world clock and zone converter. Open Timeora v1.0.2.apk on Android 8 or newer with an updated Android System WebView. No internet, contacts or calendar permission is requested. Location is optional. Select Your City offers phone time zone only, automatic approximate positioning, network location, GPS, or a manual city. GPS requests precise permission only when selected. Sharing and calendar actions open external apps only on request.
 
 ## Moving to a new phone
 
@@ -22,7 +22,7 @@ The app saves memberships, group order, visibility and individual fold states. B
 - Tap the time to open the Android clock and switch to numeric entry using the keyboard icon. Hold a city row above the slider, then drag to reorder. Dropping in a new position saves the visible order as manual. Slide the daylight bar to compare. Tap the city to change the reference, date, order or label and see the next scheduled offset change. Swipe left to confirm deletion. The first saved place remains the reference even when sorting by name.
 - The date button uses the reference city's date. Back to Now resumes live time. A skipped time is rejected. The time picker offers both offsets during a repeated hour. The slider keeps the current offset where possible.
 - Share local times, send a timeora://compare link, or open a calendar draft. The deep link requires Timeora and a client that supports custom links. Links contain the shared labels and coordinates. A shared slot uses the same local work hours across cities, in 15-minute steps for the next 48 hours, without holiday or weekday filters.
-- Add a Focus or World widget from Settings or your launcher. The widgets show live time for the first one or three saved cities. Version 1.0.1 supports Arabic, Simplified Chinese, English, French, German, Indonesian, Italian, Japanese, Korean, Portuguese, Russian, Spanish, Tajik, Turkish, Ukrainian and Uzbek. Language labels pair English and native names. Choose 12 or 24 hours from Settings → Time Format. Place names depend on available source names.
+- Add a Focus or World widget from Settings or your launcher. The widgets show live time for the first one or three saved cities. Version 1.0.2 supports Arabic, Simplified Chinese, English, French, German, Indonesian, Italian, Japanese, Korean, Portuguese, Russian, Spanish, Tajik, Turkish, Ukrainian and Uzbek. Language labels pair English and native names. Choose 12 or 24 hours from Settings → Time Format. Place names depend on available source names.
 
 ## Data and attribution
 
@@ -42,7 +42,7 @@ python -B check_catalog.py
 python -B build.py
 ```
 
-The build verifies the signature and writes Timeora v1.0.1.apk. Keep **signing/** private and back up both files securely. Losing them prevents in-place updates. The first build in a new clone generates a new identity if none is present. Increase versionCode for distribution updates. The APK and signing credentials are intentionally excluded from Git.
+The build verifies the signature and writes Timeora v1.0.2.apk. Keep **signing/** private and back up both files securely. Losing them prevents in-place updates. The first build in a new clone generates a new identity if none is present. Increase versionCode for distribution updates. The APK and signing credentials are intentionally excluded from Git.
 
 ## Refresh the offline catalogue
 

@@ -31,4 +31,4 @@ if not key.exists():
 sign=['-jar',tools/'lib/apksigner.jar']
 java(*sign,'sign','--ks',key,'--ks-pass','file:'+str(password),'--out',w/'signed.apk',w/'aligned.apk')
 java(*sign,'verify','--verbose',w/'signed.apk')
-(w/'signed.apk').replace(root/'Timeora v1.0.1.apk')
+(w/'signed.apk').replace(root/'Timeora v1.0.2.apk')
