@@ -34,4 +34,36 @@ function overlap(t,zones,start,end){
  }
  return null
 }
+const weekends=new Map()
+function workday(c,d){
+ const region=c[1]||'US'
+ if(!weekends.has(region)){
+  const info=new Intl.Locale('en-'+region)
+  weekends.set(region,info.getWeekInfo?.().weekend||info.weekInfo?.weekend||[6,7])
+ }
+ return !weekends.get(region).includes(d.getUTCDay()||7)
+}
+// Search quarter-hour starts for a 30-minute meeting. Minimize the worst
+// deviation first, then the total deviation across all places.
+function meeting(t,places,start,end){
+ const first=Math.ceil(t/900000)*900000
+ let best=null
+ for(let h=0;h<168;h++){
+  const base=Math.floor(first/3600000)*3600000+h*3600000
+  const walls=places.map(c=>local(base,c[2]))
+  for(let q=0;q<4;q++){
+   if(base+q*900000<first)continue
+   let worst=0,total=0
+   for(let i=0;i<places.length;i++){
+    const d=new Date(walls[i]+q*900000),m=d.getUTCHours()*60+d.getUTCMinutes()
+    const penalty=Math.max(0,start*60-m,m+30-end*60)+(workday(places[i],d)?0:1440)
+    worst=Math.max(worst,penalty);total+=penalty
+    if(best&&worst>best.worst)break
+   }
+   if(!best||worst<best.worst||worst===best.worst&&total<best.total)best={time:base+q*900000,worst,total}
+   if(!worst)return best
+  }
+ }
+ return best
+}
 if(typeof module!=='undefined')module.exports={local,offset,resolveTime,difference,sunlight,overlap}
