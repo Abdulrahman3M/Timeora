@@ -1,4 +1,4 @@
-name: Timeora iPhone
+name: Build iPhone archive
 on: workflow_dispatch
 permissions:
   contents: read
@@ -13,18 +13,21 @@ jobs:
       - name: Build device application
         run: |
           set -eu
+          version=$(tr -d "\n" < versioning/VERSION)
+          ipa="timeora-v${version}.ipa"
           app=Payload/Timeora.app
           mkdir -p "$app"
           plutil -lint ios/Info.plist
           cp -R core/assets ios/bridge.js ios/Info.plist ios/Icon60*.png "$app/"
+          plutil -replace CFBundleShortVersionString -string "$version" "$app/Info.plist"
           xcrun --sdk iphoneos swiftc -parse-as-library -swift-version 5 -target arm64-apple-ios16.0 -sdk "$(xcrun --sdk iphoneos --show-sdk-path)" -O ios/Timeora.swift -lz -o "$app/Timeora"
           file "$app/Timeora" | grep arm64
-          zip -q -0 -r Timeora-1.0.2.ipa Payload
-          unzip -tq Timeora-1.0.2.ipa
-          shasum -a 256 Timeora-1.0.2.ipa
+          zip -q -0 -r "$ipa" Payload
+          unzip -tq "$ipa"
+          shasum -a 256 "$ipa"
       - uses: actions/upload-artifact@v6
         with:
-          name: Timeora-iPhone
-          path: Timeora-1.0.2.ipa
+          name: timeora-iphone
+          path: timeora-v*.ipa
           compression-level: 0
           retention-days: 1

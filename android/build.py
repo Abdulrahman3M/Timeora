@@ -1,6 +1,6 @@
 """Build and verify a signed Android APK using only the SDK and JDK 17."""
 from pathlib import Path
-import os, subprocess, secrets, zipfile
+import os, subprocess, secrets, zipfile, shutil
 root=Path(__file__).resolve().parents[1]
 os.chdir(root/'android')
 cache=Path(os.environ.get('DEV_CACHE',root.parent/'DevCache'))
@@ -9,7 +9,9 @@ tools=sdk/'build-tools/35.0.0'
 jar=sdk/'platforms/android-35/android.jar'
 if not jar.exists(): jar=sdk/'platforms/android-36/android.jar'
 jdk=next((cache/'java-jvm/jdk17').glob('*/bin/javac.exe')).parent
-w=root/'Work-Space/build'
+version=(root/'versioning/VERSION').read_text(encoding='ascii').strip()
+w=Path(os.environ.get('TIMEORA_BUILD_WORK',cache/'timeora'/'build'))
+output=Path(os.environ.get('TIMEORA_APK_OUTPUT',Path.home()/'Desktop'/f'timeora-v{version}.apk'))
 for d in ('gen','classes','dex'): (w/d).mkdir(exist_ok=True,parents=True)
 os.environ.update(TEMP=str(w),TMP=str(w))
 def run(*args):
@@ -31,4 +33,7 @@ if not key.exists():
 sign=['-jar',tools/'lib/apksigner.jar']
 java(*sign,'sign','--ks',key,'--ks-pass','file:'+str(password),'--out',w/'signed.apk',w/'aligned.apk')
 java(*sign,'verify','--verbose',w/'signed.apk')
-(w/'signed.apk').replace(root/'Timeora v1.0.2.apk')
+if output.exists(): raise FileExistsError(f'Refusing to overwrite existing APK: {output}')
+output.parent.mkdir(parents=True,exist_ok=True)
+shutil.copy2(w/'signed.apk',output)
+print(output)
