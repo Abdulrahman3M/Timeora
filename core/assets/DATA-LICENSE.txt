@@ -1,0 +1,9 @@
+Creative Commons Attribution 4.0 International (CC BY 4.0)
+
+The bundled, transformed GeoNames place-name and geographic database is derived from GeoNames and is licensed separately from the Timeora application source code under CC BY 4.0.
+
+Source: https://www.geonames.org/
+License: https://creativecommons.org/licenses/by/4.0/
+Data download and terms: https://www.geonames.org/export/
+
+The catalog was filtered, names were selected and normalized, coordinates were rounded, and records were indexed and compressed for offline lookup. Attribution does not imply endorsement by GeoNames. GeoNames data is supplied as-is.
