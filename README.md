@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="docs/timeora.png" width="100%" alt="Timeora — Zone Converter &amp; World Clock. Your Time, Your World.">
+  <img src="assets/timeora.png" width="100%" alt="Timeora — Zone Converter &amp; World Clock. Your Time, Your World.">
 </p>
 
 <p align="center">
@@ -10,7 +10,7 @@
   <a href="#compare-cities">Compare cities</a> &nbsp; · &nbsp;
   <a href="#platforms">Platforms</a> &nbsp; · &nbsp;
   <a href="docs/guide.md">User guide</a> &nbsp; · &nbsp;
-  <a href="#build-and-test">Build and test</a> &nbsp; · &nbsp;
+  <a href="#build-from-source">Build from source</a> &nbsp; · &nbsp;
   <a href="#data-and-privacy">Data and privacy</a>
 </p>
 
@@ -28,6 +28,7 @@ London &nbsp; <strong>08:00</strong> &nbsp; · &nbsp; Dubai &nbsp; <strong>12:00
 - **Plan a call.** Search the next 48 hours in 15-minute steps using the same local work window for every city.
 - **Handle clock changes.** Choose between repeated hours when daylight saving ends. Timeora flags times skipped when clocks move forward.
 - **Organize your world.** Group places by team, family, or trip. Collapse a group without excluding its cities from meeting suggestions.
+- **Make it yours.** Adjust clock and city text size and choose a cyan, gold, or violet highlight.
 - **Share the result.** Send a local-time summary, open a calendar draft, or share a comparison link with another Timeora user.
 
 ## Platforms
@@ -38,44 +39,41 @@ London &nbsp; <strong>08:00</strong> &nbsp; · &nbsp; Dubai &nbsp; <strong>12:00
 
 Both platforms share the same clock interface, city catalog, and backup format. The [user guide](docs/guide.md) covers location options, custom places, sorting, and moving to another phone.
 
-## Build and test
+## Build from source
 
-Run the checks from the repository root with Node.js and Python 3. No package installation is required for these checks.
-
-```sh
-node tests/test.cjs
-node tests/interface.test.cjs
-node tests/backup.test.cjs
-python -B tests/check_catalog.py
-```
+### Android on Windows
 
 <details>
-<summary><strong>Build Android on Windows</strong></summary>
+<summary><strong>Build requirements</strong></summary>
 
-Use JDK 17, Android SDK Build Tools 35.0.0, and platform 35 or 36. Set `DEV_CACHE` to the toolchain directory if it is outside the default sibling folder.
+Use Python 3, JDK 17, Android SDK Build Tools 35.0.0, and platform 35 or 36. The default tool root is the sibling DevCache folder. Set `DEV_CACHE` to override it. Expected subdirectories are `java-jvm/jdk17/<jdk>/bin` and `android/sdk`. No Gradle or npm installation is needed.
 
 ```powershell
 python -B android/build.py
 ```
 
-The build verifies the package signature. Keep your signing files private and backed up. A new key cannot update an installation signed with a different key.
+The build verifies the package signature and writes the versioned Android package to your Desktop. Keep signing files private and backed up. Never generate a replacement identity for an update.
 
 </details>
 
 <details>
 <summary><strong>Package an iPhone build</strong></summary>
 
-In GitHub Actions, open [Timeora iPhone](.github/workflows/iphone.yml) and select **Run workflow**. The macOS job compiles a device binary and packages the shared assets. Download the artifact within one day. Sign the package for your device before installing it. Check your account’s included usage before running the job.
+The iPhone host is in [ios/](ios/). GitHub Actions builds an unsigned device archive from the tagged source. An Apple development or distribution signature is required before installing it on a physical iPhone.
 
 </details>
 
 ### Repository map
 
-- [Core](core/assets/) — clocks, conversion rules, multilingual interface, and offline search.
+- [Core](core/assets/) — clocks, conversion rules, multilingual interface, offline search, and the separate GeoNames data license.
 - [Android](android/) — Java bridge, manifest, resources, widgets, and build script.
 - [iPhone](ios/) — Swift host, WebKit bridge, icons, and app metadata.
-- [Tests](tests/) — time calculations, interface behavior, backup validation, and catalog integrity.
-- [Tools](tools/) — city data preparation and Android artwork generation.
+- [Store artwork](assets/marketing/) — current store-ready promotional images.
+- [Versioning](versioning/) — current version, changelog, release notes, and packaging helpers.
+
+## Store artwork
+
+The current marketing set is available in [`assets/marketing/`](assets/marketing/): [world clock](assets/marketing/world_clock.png), [time-zone search](assets/marketing/time_zone_search.png), [meeting planner](assets/marketing/meeting_planner.png), and [personalized clock](assets/marketing/personalized_clock.png).
 
 ## Data and privacy
 
