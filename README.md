@@ -3,7 +3,7 @@
 </p>
 
 <p align="center">
-  <strong>Android 8+ &nbsp; · &nbsp; iPhone with iOS 16+ &nbsp; · &nbsp; 16 languages &nbsp; · &nbsp; Offline search</strong>
+  <img src="assets/feature_strip.svg" width="100%" alt="Android 8+ · iPhone with iOS 16+ · 16 languages · Offline search">
 </p>
 
 <p align="center">
@@ -73,7 +73,17 @@ The iPhone host is in [ios/](ios/). GitHub Actions builds an unsigned device arc
 
 ## Store artwork
 
-The current marketing set is available in [`assets/marketing/`](assets/marketing/): [world clock](assets/marketing/world_clock.png), [time-zone search](assets/marketing/time_zone_search.png), [meeting planner](assets/marketing/meeting_planner.png), and [personalized clock](assets/marketing/personalized_clock.png).
+The current store artwork uses real screens from the latest app interface, presented in matching phone frames. The set covers city comparison, offline search, sharing, settings, and clock appearance.
+
+<p align="center"><a href="assets/marketing/preview.png"><img src="assets/marketing/preview.png" width="100%" alt="Timeora feature preview: world clock, offline search, time sharing, and appearance controls"></a></p>
+
+<p align="center">
+  <a href="assets/marketing/world.png"><img src="assets/marketing/world.png" width="18%" alt="World clock"></a>
+  <a href="assets/marketing/search.png"><img src="assets/marketing/search.png" width="18%" alt="Offline place search"></a>
+  <a href="assets/marketing/share.png"><img src="assets/marketing/share.png" width="18%" alt="Share a local time"></a>
+  <a href="assets/marketing/settings.png"><img src="assets/marketing/settings.png" width="18%" alt="Timeora settings"></a>
+  <a href="assets/marketing/appearance.png"><img src="assets/marketing/appearance.png" width="18%" alt="Clock appearance controls"></a>
+</p>
 
 ## Data and privacy
 
