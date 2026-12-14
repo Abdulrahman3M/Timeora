@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<plist version="1.0"><dict>
+<key>CFBundleDisplayName</key><string>Timeora</string>
+<key>CFBundleName</key><string>Timeora</string>
+<key>CFBundleExecutable</key><string>Timeora</string>
+<key>CFBundleIdentifier</key><string>app.timeora.clock</string>
+<key>CFBundlePackageType</key><string>APPL</string>
+<key>CFBundleInfoDictionaryVersion</key><string>6.0</string>
+<key>CFBundleVersion</key><string>3</string>
+<key>CFBundleShortVersionString</key><string>1.0.2</string>
+<key>MinimumOSVersion</key><string>16.0</string>
+<key>CFBundleSupportedPlatforms</key><array><string>iPhoneOS</string></array>
+<key>UIDeviceFamily</key><array><integer>1</integer></array>
+<key>LSRequiresIPhoneOS</key><true/>
+<key>UILaunchScreen</key><dict/>
+<key>CFBundleIcons</key><dict><key>CFBundlePrimaryIcon</key><dict><key>CFBundleIconFiles</key><array><string>Icon60</string></array></dict></dict>
+<key>CFBundleURLTypes</key><array><dict><key>CFBundleURLSchemes</key><array><string>timeora</string></array></dict></array>
+<key>NSLocationWhenInUseUsageDescription</key><string>Suggest your nearest city using the offline city list.</string>
+<key>NSCalendarsUsageDescription</key><string>Create a meeting draft at your selected time.</string>
+<key>NSCalendarsWriteOnlyAccessUsageDescription</key><string>Add your selected meeting to Calendar.</string>
+</dict></plist>
