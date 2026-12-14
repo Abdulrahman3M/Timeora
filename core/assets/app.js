@@ -25,14 +25,13 @@ const popular=[
  ['Cairo','EG','Africa/Cairo',30.04,31.24,'','القاهرة']]
 const device=Intl.DateTimeFormat().resolvedOptions().timeZone
 const zoneCity=z=>[z.split('/').pop().replaceAll('_',' '),'',z,null,null]
-const state={variants:[false,false,false],suggest:false,groups:[],grouped:false,foldOther:false,cities:[],home:null,mil:false,compact:false,lang:'auto',theme:0,sort:0,slider:0,start:9,end:18,details:[true,false,true,true,true],...JSON.parse(Native.load())}
+const state={variants:[false,false,false],suggest:false,groups:[],grouped:false,foldOther:false,cities:[],home:null,mil:false,compact:false,fontScale:1,colorway:0,lang:'auto',theme:0,sort:0,slider:0,start:9,end:18,details:[true,false,true,true,true],...JSON.parse(Native.load())}
 const languages={auto:'Auto',ar:'العربية',zh:'简体中文',en:'English',fr:'Français',de:'Deutsch',id:'Bahasa Indonesia',it:'Italiano',ja:'日本語',ko:'한국어',pt:'Português',ru:'Русский',es:'Español',tg:'Тоҷикӣ',tr:'Türkçe',uk:'Українська',uz:'O‘zbekcha'}
 let locale=state.lang&&state.lang!=='auto'?state.lang:navigator.language.split('-')[0]
 state.ar=locale==='ar'
 function L(en,ar){
  if(state.ar)return ar
  if(translations[locale])return translations[locale][en]||en
- if(page==='settings'&&/^[A-Z0-9]/.test(en)&&!/[.·]/.test(en))return en.replace(/\b[a-z]/g,c=>c.toUpperCase())
  return en
 }
 const save=()=>Native.save(JSON.stringify(state))
@@ -59,6 +58,8 @@ function go(p){
  page=p;closeSheet();main.scrollTop=0
  document.documentElement.dir=L('ltr','rtl');document.documentElement.lang=locale
  document.body.className=(state.theme===1||state.theme===2&&matchMedia('(prefers-color-scheme:light)').matches?'light ':'')+(state.compact?'compact':'')
+ document.body.dataset.colorway=['cyan','gold','violet'][Math.max(0,Math.min(2,state.colorway||0))]
+ document.documentElement.style.setProperty('--text-scale',String(Math.max(.85,Math.min(1.3,state.fontScale||1))))
  const home=p==='home'
  head.innerHTML=(home?'<div>'+bar('add',L('Add location','إضافة مكان'),"go('add')")+bar('grid',G(0),'manageGroups()')+'</div>':bar('back',L('Back','رجوع'),'back()'))+
  '<strong>'+(home?'Timeora':p==='details'?L('Place details','تفاصيل المكان'):p==='slider'?L('Time slider','شريط الوقت'):p==='add'?L('Add location','إضافة مكان'):L('Settings','الإعدادات'))+'</strong>'+
@@ -69,7 +70,8 @@ function go(p){
  else if(p==='details'||p==='slider'){
   displayPage()
   if((!state.home||state.home[2]!==localZone())&&state.locationMode!=='phone'&&Native.allowed())Native.detect(state.locationMode||'auto')
- }else addPage()
+ }else if(p==='appearance')appearance()
+ else addPage()
 }
 const pad=n=>String(n).padStart(2,'0')
 function clock(t,z){
@@ -92,12 +94,13 @@ function track(c,t=instant){
  const out=wrap?day:night,inside=wrap?night:day
  return 'linear-gradient(to right,'+out+' '+(x-2)+'%,'+inside+' '+(x+2)+'%,'+inside+' '+(y-2)+'%,'+out+' '+(y+2)+'%)'
 }
+let selectedPlace=-1
 function render(){
  items=state.cities.slice()
  if(!items.length){main.innerHTML='<div class="empty">'+icon('clock')+'<h2>'+L('Your world clock','ساعتك العالمية')+'</h2><button onclick="go(\'add\')">＋ '+L('Add location','إضافة مكان')+'</button></div>';foot.innerHTML='';return}
  if(state.sort===1||state.sort===3)items.sort((a,b)=>(state.sort===3?-1:1)*name(a).localeCompare(name(b),locale))
  if(state.sort===2||state.sort===4)items.sort((a,b)=>(state.sort===4?-1:1)*(offset(instant,a[2])-offset(instant,b[2])))
- main.innerHTML='<div id="suggestion"></div>'+groupBoard((c,i,hidden=false)=>'<article'+(hidden===true?' hidden':'')+'><div class="pair"><button class="city" onclick="detail('+i+')">'+esc(name(c))+'</button><button class="clock" onclick="edit('+i+',false)"></button></div><div class="line meta" onclick="detail('+i+')"><span></span><span></span></div><input type="range" min="0" max="1439" aria-label="'+esc(name(c))+'" oninput="slide('+i+',+this.value)" onchange="update()"></article>')
+ main.innerHTML='<div id="suggestion"></div>'+groupBoard((c,i,hidden=false)=>'<article'+(hidden===true?' hidden':'')+(selectedPlace===i?' class="time-source"':'')+'><div class="pair"><button class="city" onclick="detail('+i+')">'+esc(name(c))+'</button><button class="clock" onclick="edit('+i+',false)"></button></div><div class="line meta" onclick="detail('+i+')"><span></span><span></span></div><input type="range" min="0" max="1439" aria-label="'+esc(name(c))+'" oninput="slide('+i+',+this.value)" onchange="update()"></article>')
  main.querySelectorAll('article').forEach(bindRow)
  update()
 }
@@ -173,9 +176,10 @@ function update(skip=-1){
   const c=items[i],z=c[2],d=new Date(local(instant,z)),range=el.querySelector('input')
   el.querySelector('.city').textContent=name(c)
   el.querySelector('.clock').textContent=clock(instant,z)
+ el.classList.toggle('time-source',items.indexOf(c)===selectedPlace)
   const [left,right]=metadata(c,ref,instant)
   el.querySelector('span').textContent=left
-  el.querySelector('span:last-child').textContent=right
+ el.querySelector('span:last-child').innerHTML=right
   range.hidden=state.slider===3
   range.style.setProperty('--track',track(c))
   if(skip!==i)range.value=d.getUTCHours()*60+d.getUTCMinutes()
@@ -189,6 +193,7 @@ function update(skip=-1){
 function now(){live=true;instant=Date.now();render()}
 function setTime(t){instant=t;live=false;go('home')}
 function slide(i,m){
+ selectedPlace=i
  const z=items[i][2],d=new Date(local(instant,z))
  const options=resolveTime(d.setUTCHours(0,m),z)
  if(!options.length){notify(L('This hour is skipped','هذه الساعة غير موجودة'));return}
@@ -209,6 +214,7 @@ function finishTime(h,m){
  if(h!==undefined)applyWall(pending.wall.setUTCHours(h,m),pending.zone)
 }
 function edit(i,day){
+ selectedPlace=i
  const c=items[i],z=c[2],d=new Date(local(instant,z))
  if(!day){
   const button=main.querySelectorAll('.clock')[i]
@@ -365,7 +371,8 @@ function metadata(c,ref,t){
  const delta=Math.floor(local(t,z)/86400000)-Math.floor(local(Date.now(),z)/86400000)
  const day=relative?new Intl.RelativeTimeFormat(locale,{numeric:'auto'}).format(delta,'day'):date(t,z)
  const gap=gmt?'GMT'+difference(offset(t,z)):ref&&c!==ref?difference(offset(t,z)-offset(t,ref[2])):''
- return [left,[diff?gap:'',showDate?day:''].filter(Boolean).join(' | ')]
+ const highlighted=showDate?'<b class="date-highlight">'+esc(day)+'</b>':''
+ return [left,(diff?gap:'')+(highlighted?(diff?' | ':'')+highlighted:'')]
 }
 function preference(k,v){
  const scroll=main.scrollTop
@@ -387,7 +394,7 @@ function displayPage(){
  }
  const [left,right]=metadata(c,ref,sample),d=new Date(local(sample,c[2]))
  const caption=page==='slider'&&state.slider===1?' · '+date(sample,c[2]):''
- const preview='<h3>'+L('Preview','معاينة')+caption+'</h3><article><div class="pair"><button class="city" disabled>'+esc(name(c))+'</button><button class="clock" disabled>'+clock(sample,c[2])+'</button></div><div class="line meta"><span>'+esc(left)+'</span><span>'+esc(right)+'</span></div>'+
+ const preview='<h3>'+L('Preview','معاينة')+caption+'</h3><article><div class="pair"><button class="city" disabled>'+esc(name(c))+'</button><button class="clock" disabled>'+clock(sample,c[2])+'</button></div><div class="line meta"><span>'+esc(left)+'</span><span>'+right+'</span></div>'+
  (state.slider===3?'':'<input type="range" disabled max="1439" value="'+(d.getUTCHours()*60+d.getUTCMinutes())+'" style="--track:'+track(c,sample)+'">')+'</article>'
  let html=preview
  if(page==='details'){
@@ -462,6 +469,7 @@ function settings(){
  row('clock',format,()=>sheet(format,formats.map((label,i)=>[
   (!!state.mil===!!i?'✓ ':'')+label,()=>change('mil',!!i)
  ])),formats[+!!state.mil])
+ row('sun',L('Clock appearance','مظهر الساعة'),()=>go('appearance'),L('Customize','تخصيص'))
  row('lines',L('Place details','تفاصيل المكان'),()=>go('details'))
  row('settings',L('Time slider','شريط الوقت'),()=>go('slider'),sliders()[state.slider])
  row('clock',L('Working hours','ساعات العمل'),hours,pad(state.start)+':00 – '+pad(state.end)+':00')
@@ -473,11 +481,22 @@ function settings(){
  row('share',T(4),exportBackup)
  row('grid',T(5),()=>Native.backup(''))
  html+='<h3>'+L('Privacy','الخصوصية')+'</h3>'
- row('grid',L('About','حول التطبيق'),()=>sheet('Timeora v1.0.2',[],L('Offline · No ads or analytics','دون إنترنت أو إعلانات أو تتبع')+'\n'+data()[0].toLocaleString(locale)+' '+L('places','مكان')+' · '+data()[1].length+' '+L('regions','دولة وإقليم')+'\nGeoNames · geonames.org · CC BY 4.0\n'+L('Daylight is approximate. Time rules follow your device.','ضوء النهار تقريبي وقواعد التوقيت تتبع جهازك.')),'Timeora v1.0.2')
+ row('grid',L('About','حول التطبيق'),()=>sheet('Timeora v1.0.3',[],L('Offline · No ads or analytics','دون إنترنت أو إعلانات أو تتبع')+'\n'+data()[0].toLocaleString(locale)+' '+L('places','مكان')+' · '+data()[1].length+' '+L('regions','دولة وإقليم')+'\nGeoNames · geonames.org · CC BY 4.0\n'+L('Daylight is approximate. Time rules follow your device.','ضوء النهار تقريبي وقواعد التوقيت تتبع جهازك.')),'Timeora v1.0.3')
  row('remove',L('Remove all saved places','حذف كل الأماكن المحفوظة'),()=>sheet(L('Remove all saved places?','حذف كل الأماكن المحفوظة؟'),[[L('Delete','حذف'),()=>{state.cities=[];save();go('home')},'danger']],L('Your settings will stay unchanged.','لن تتغير إعداداتك.')),'','danger')
  main.innerHTML=html
  main.querySelectorAll('button').forEach(b=>b.onclick=handlers[b.dataset.id])
 }
+function appearance(){
+ const sizes=[L('Small','صغير'),L('Default','افتراضي'),L('Large','كبير'),L('Extra large','كبير جدًا')]
+ const colors=[L('Cyan','سماوي'),L('Gold','ذهبي'),L('Violet','بنفسجي')]
+ let html='<h3>'+L('Clock and city text size','حجم الساعة والمدينة')+'</h3><div class="segments">'+sizes.map((x,i)=>'<button aria-pressed="'+((state.fontScale??1)===[.9,1,1.15,1.3][i])+'" onclick="setAppearance(\'fontScale\','+[.9,1,1.15,1.3][i]+')">'+x+'</button>').join('')+'</div>'
+ html+='<h3>'+L('Clock highlight color','لون إبراز الوقت')+'</h3><div class="segments">'+colors.map((x,i)=>'<button class="swatch swatch-'+['cyan','gold','violet'][i]+'" aria-pressed="'+((state.colorway||0)===i)+'" onclick="setAppearance(\'colorway\','+i+')">'+x+'</button>').join('')+'</div>'
+ html+='<p>'+L('The selected city keeps the reference time. Its date and the matching dates in other cities use the highlight color.','تحتفظ المدينة المحددة بوقت المرجع. يظهر تاريخها والتواريخ الموافقة في المدن الأخرى بلون الإبراز.')+'</p><h3>'+L('Preview','معاينة')+'</h3>'
+ const c=state.cities[0]||popular[0]
+ html+='<article class="time-source"><div class="pair"><button class="city" disabled>'+esc(name(c))+'</button><button class="clock" disabled>'+clock(instant,c[2])+'</button></div><div class="line meta"><span>'+esc(desc(c))+'</span><span class="date-highlight">'+date(instant,c[2])+'</span></div></article>'
+ main.innerHTML=html
+}
+function setAppearance(key,value){state[key]=value;save();go('appearance')}
 function receive(){
  const raw=Native.link()
  if(!raw||raw.length>50000)return

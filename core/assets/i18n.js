@@ -87,7 +87,19 @@ const translations={
     "Remove all saved places": "Eliminar todos los lugares",
     "Remove all saved places?": "¿Eliminar todos los lugares?",
     "Your settings will stay unchanged.": "Tus ajustes se conservarán.",
-    "Add shared places?": "¿Añadir lugares compartidos?"
+    "Add shared places?": "¿Añadir lugares compartidos?",
+    "Clock appearance": "Clock appearance",
+    "Customize": "Customize",
+    "Clock and city text size": "Clock and city text size",
+    "Small": "Small",
+    "Default": "Default",
+    "Large": "Large",
+    "Extra large": "Extra large",
+    "Clock highlight color": "Clock highlight color",
+    "Cyan": "Cyan",
+    "Gold": "Gold",
+    "Violet": "Violet",
+    "The selected city keeps the reference time. Its date and the matching dates in other cities use the highlight color.": "The selected city keeps the reference time. Its date and the matching dates in other cities use the highlight color."
   },
   "fr": {
     "Cancel": "Annuler",
@@ -177,7 +189,19 @@ const translations={
     "Remove all saved places": "Supprimer tous les lieux",
     "Remove all saved places?": "Supprimer tous les lieux ?",
     "Your settings will stay unchanged.": "Vos réglages seront conservés.",
-    "Add shared places?": "Ajouter les lieux partagés ?"
+    "Add shared places?": "Ajouter les lieux partagés ?",
+    "Clock appearance": "Clock appearance",
+    "Customize": "Customize",
+    "Clock and city text size": "Clock and city text size",
+    "Small": "Small",
+    "Default": "Default",
+    "Large": "Large",
+    "Extra large": "Extra large",
+    "Clock highlight color": "Clock highlight color",
+    "Cyan": "Cyan",
+    "Gold": "Gold",
+    "Violet": "Violet",
+    "The selected city keeps the reference time. Its date and the matching dates in other cities use the highlight color.": "The selected city keeps the reference time. Its date and the matching dates in other cities use the highlight color."
   },
   "de": {
     "Cancel": "Abbrechen",
@@ -267,7 +291,19 @@ const translations={
     "Remove all saved places": "Alle Orte entfernen",
     "Remove all saved places?": "Alle Orte entfernen?",
     "Your settings will stay unchanged.": "Einstellungen bleiben erhalten.",
-    "Add shared places?": "Geteilte Orte hinzufügen?"
+    "Add shared places?": "Geteilte Orte hinzufügen?",
+    "Clock appearance": "Clock appearance",
+    "Customize": "Customize",
+    "Clock and city text size": "Clock and city text size",
+    "Small": "Small",
+    "Default": "Default",
+    "Large": "Large",
+    "Extra large": "Extra large",
+    "Clock highlight color": "Clock highlight color",
+    "Cyan": "Cyan",
+    "Gold": "Gold",
+    "Violet": "Violet",
+    "The selected city keeps the reference time. Its date and the matching dates in other cities use the highlight color.": "The selected city keeps the reference time. Its date and the matching dates in other cities use the highlight color."
   },
   "pt": {
     "Cancel": "Cancelar",
@@ -357,6 +393,18 @@ const translations={
     "Remove all saved places": "Remover todos os locais",
     "Remove all saved places?": "Remover todos os locais?",
     "Your settings will stay unchanged.": "Suas configurações serão mantidas.",
-    "Add shared places?": "Adicionar locais compartilhados?"
+    "Add shared places?": "Adicionar locais compartilhados?",
+    "Clock appearance": "Aparência do relógio",
+    "Customize": "Personalizar",
+    "Clock and city text size": "Tamanho do texto do relógio e da cidade",
+    "Small": "Pequeno",
+    "Default": "Padrão",
+    "Large": "Grande",
+    "Extra large": "Extra grande",
+    "Clock highlight color": "Cor de destaque do relógio",
+    "Cyan": "Ciano",
+    "Gold": "Dourado",
+    "Violet": "Violeta",
+    "The selected city keeps the reference time. Its date and the matching dates in other cities use the highlight color.": "A cidade selecionada mantém o horário de referência. Sua data e as datas correspondentes nas outras cidades usam a cor de destaque."
   }
 }

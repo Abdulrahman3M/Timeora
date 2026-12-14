@@ -87,7 +87,19 @@ Object.assign(translations,{
     "Remove all saved places": "Удалить все сохранённые места",
     "Remove all saved places?": "Удалить все сохранённые места?",
     "Your settings will stay unchanged.": "Настройки сохранятся.",
-    "Add shared places?": "Добавить полученные места?"
+    "Add shared places?": "Добавить полученные места?",
+    "Clock appearance": "Clock appearance",
+    "Customize": "Customize",
+    "Clock and city text size": "Clock and city text size",
+    "Small": "Small",
+    "Default": "Default",
+    "Large": "Large",
+    "Extra large": "Extra large",
+    "Clock highlight color": "Clock highlight color",
+    "Cyan": "Cyan",
+    "Gold": "Gold",
+    "Violet": "Violet",
+    "The selected city keeps the reference time. Its date and the matching dates in other cities use the highlight color.": "The selected city keeps the reference time. Its date and the matching dates in other cities use the highlight color."
   },
   "uz": {
     "Cancel": "Bekor qilish",
@@ -177,7 +189,19 @@ Object.assign(translations,{
     "Remove all saved places": "Barcha saqlangan joylarni o‘chirish",
     "Remove all saved places?": "Barcha saqlangan joylar o‘chirilsinmi?",
     "Your settings will stay unchanged.": "Sozlamalar o‘zgarmaydi.",
-    "Add shared places?": "Ulashilgan joylar qo‘shilsinmi?"
+    "Add shared places?": "Ulashilgan joylar qo‘shilsinmi?",
+    "Clock appearance": "Clock appearance",
+    "Customize": "Customize",
+    "Clock and city text size": "Clock and city text size",
+    "Small": "Small",
+    "Default": "Default",
+    "Large": "Large",
+    "Extra large": "Extra large",
+    "Clock highlight color": "Clock highlight color",
+    "Cyan": "Cyan",
+    "Gold": "Gold",
+    "Violet": "Violet",
+    "The selected city keeps the reference time. Its date and the matching dates in other cities use the highlight color.": "The selected city keeps the reference time. Its date and the matching dates in other cities use the highlight color."
   },
   "tg": {
     "Cancel": "Бекор кардан",
@@ -267,7 +291,19 @@ Object.assign(translations,{
     "Remove all saved places": "Нест кардани ҳамаи маконҳо",
     "Remove all saved places?": "Ҳамаи маконҳои захирашуда нест шаванд?",
     "Your settings will stay unchanged.": "Танзимоти шумо нигоҳ дошта мешавад.",
-    "Add shared places?": "Маконҳои фиристодашуда илова шаванд?"
+    "Add shared places?": "Маконҳои фиристодашуда илова шаванд?",
+    "Clock appearance": "Clock appearance",
+    "Customize": "Customize",
+    "Clock and city text size": "Clock and city text size",
+    "Small": "Small",
+    "Default": "Default",
+    "Large": "Large",
+    "Extra large": "Extra large",
+    "Clock highlight color": "Clock highlight color",
+    "Cyan": "Cyan",
+    "Gold": "Gold",
+    "Violet": "Violet",
+    "The selected city keeps the reference time. Its date and the matching dates in other cities use the highlight color.": "The selected city keeps the reference time. Its date and the matching dates in other cities use the highlight color."
   },
   "tr": {
     "Cancel": "İptal",
@@ -357,7 +393,19 @@ Object.assign(translations,{
     "Remove all saved places": "Tüm yerleri kaldır",
     "Remove all saved places?": "Tüm yerler kaldırılsın mı?",
     "Your settings will stay unchanged.": "Ayarlarınız korunacak.",
-    "Add shared places?": "Paylaşılan yerler eklensin mi?"
+    "Add shared places?": "Paylaşılan yerler eklensin mi?",
+    "Clock appearance": "Clock appearance",
+    "Customize": "Customize",
+    "Clock and city text size": "Clock and city text size",
+    "Small": "Small",
+    "Default": "Default",
+    "Large": "Large",
+    "Extra large": "Extra large",
+    "Clock highlight color": "Clock highlight color",
+    "Cyan": "Cyan",
+    "Gold": "Gold",
+    "Violet": "Violet",
+    "The selected city keeps the reference time. Its date and the matching dates in other cities use the highlight color.": "The selected city keeps the reference time. Its date and the matching dates in other cities use the highlight color."
   },
   "zh": {
     "Cancel": "取消",
@@ -447,7 +495,19 @@ Object.assign(translations,{
     "Remove all saved places": "删除所有保存的地点",
     "Remove all saved places?": "删除所有保存的地点？",
     "Your settings will stay unchanged.": "设置保持不变。",
-    "Add shared places?": "添加分享的地点？"
+    "Add shared places?": "添加分享的地点？",
+    "Clock appearance": "Clock appearance",
+    "Customize": "Customize",
+    "Clock and city text size": "Clock and city text size",
+    "Small": "Small",
+    "Default": "Default",
+    "Large": "Large",
+    "Extra large": "Extra large",
+    "Clock highlight color": "Clock highlight color",
+    "Cyan": "Cyan",
+    "Gold": "Gold",
+    "Violet": "Violet",
+    "The selected city keeps the reference time. Its date and the matching dates in other cities use the highlight color.": "The selected city keeps the reference time. Its date and the matching dates in other cities use the highlight color."
   },
   "ja": {
     "Cancel": "キャンセル",
@@ -537,7 +597,19 @@ Object.assign(translations,{
     "Remove all saved places": "保存した場所をすべて削除",
     "Remove all saved places?": "保存した場所をすべて削除しますか？",
     "Your settings will stay unchanged.": "設定は保持されます。",
-    "Add shared places?": "共有された場所を追加しますか？"
+    "Add shared places?": "共有された場所を追加しますか？",
+    "Clock appearance": "Clock appearance",
+    "Customize": "Customize",
+    "Clock and city text size": "Clock and city text size",
+    "Small": "Small",
+    "Default": "Default",
+    "Large": "Large",
+    "Extra large": "Extra large",
+    "Clock highlight color": "Clock highlight color",
+    "Cyan": "Cyan",
+    "Gold": "Gold",
+    "Violet": "Violet",
+    "The selected city keeps the reference time. Its date and the matching dates in other cities use the highlight color.": "The selected city keeps the reference time. Its date and the matching dates in other cities use the highlight color."
   },
   "it": {
     "Cancel": "Annulla",
@@ -627,7 +699,19 @@ Object.assign(translations,{
     "Remove all saved places": "Rimuovi tutti i luoghi",
     "Remove all saved places?": "Rimuovere tutti i luoghi?",
     "Your settings will stay unchanged.": "Le impostazioni saranno conservate.",
-    "Add shared places?": "Aggiungere i luoghi condivisi?"
+    "Add shared places?": "Aggiungere i luoghi condivisi?",
+    "Clock appearance": "Clock appearance",
+    "Customize": "Customize",
+    "Clock and city text size": "Clock and city text size",
+    "Small": "Small",
+    "Default": "Default",
+    "Large": "Large",
+    "Extra large": "Extra large",
+    "Clock highlight color": "Clock highlight color",
+    "Cyan": "Cyan",
+    "Gold": "Gold",
+    "Violet": "Violet",
+    "The selected city keeps the reference time. Its date and the matching dates in other cities use the highlight color.": "The selected city keeps the reference time. Its date and the matching dates in other cities use the highlight color."
   },
   "id": {
     "Cancel": "Batal",
@@ -717,7 +801,19 @@ Object.assign(translations,{
     "Remove all saved places": "Hapus semua lokasi tersimpan",
     "Remove all saved places?": "Hapus semua lokasi tersimpan?",
     "Your settings will stay unchanged.": "Pengaturan tidak berubah.",
-    "Add shared places?": "Tambahkan lokasi yang dibagikan?"
+    "Add shared places?": "Tambahkan lokasi yang dibagikan?",
+    "Clock appearance": "Clock appearance",
+    "Customize": "Customize",
+    "Clock and city text size": "Clock and city text size",
+    "Small": "Small",
+    "Default": "Default",
+    "Large": "Large",
+    "Extra large": "Extra large",
+    "Clock highlight color": "Clock highlight color",
+    "Cyan": "Cyan",
+    "Gold": "Gold",
+    "Violet": "Violet",
+    "The selected city keeps the reference time. Its date and the matching dates in other cities use the highlight color.": "The selected city keeps the reference time. Its date and the matching dates in other cities use the highlight color."
   },
   "ko": {
     "Cancel": "취소",
@@ -807,7 +903,19 @@ Object.assign(translations,{
     "Remove all saved places": "저장한 장소 모두 삭제",
     "Remove all saved places?": "저장한 장소를 모두 삭제할까요?",
     "Your settings will stay unchanged.": "설정은 유지됩니다.",
-    "Add shared places?": "공유된 장소를 추가할까요?"
+    "Add shared places?": "공유된 장소를 추가할까요?",
+    "Clock appearance": "Clock appearance",
+    "Customize": "Customize",
+    "Clock and city text size": "Clock and city text size",
+    "Small": "Small",
+    "Default": "Default",
+    "Large": "Large",
+    "Extra large": "Extra large",
+    "Clock highlight color": "Clock highlight color",
+    "Cyan": "Cyan",
+    "Gold": "Gold",
+    "Violet": "Violet",
+    "The selected city keeps the reference time. Its date and the matching dates in other cities use the highlight color.": "The selected city keeps the reference time. Its date and the matching dates in other cities use the highlight color."
   },
   "uk": {
     "Cancel": "Скасувати",
@@ -897,6 +1005,18 @@ Object.assign(translations,{
     "Remove all saved places": "Видалити всі збережені місця",
     "Remove all saved places?": "Видалити всі збережені місця?",
     "Your settings will stay unchanged.": "Налаштування збережуться.",
-    "Add shared places?": "Додати отримані місця?"
+    "Add shared places?": "Додати отримані місця?",
+    "Clock appearance": "Clock appearance",
+    "Customize": "Customize",
+    "Clock and city text size": "Clock and city text size",
+    "Small": "Small",
+    "Default": "Default",
+    "Large": "Large",
+    "Extra large": "Extra large",
+    "Clock highlight color": "Clock highlight color",
+    "Cyan": "Cyan",
+    "Gold": "Gold",
+    "Violet": "Violet",
+    "The selected city keeps the reference time. Its date and the matching dates in other cities use the highlight color.": "The selected city keeps the reference time. Its date and the matching dates in other cities use the highlight color."
   }
 })
