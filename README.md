@@ -1,69 +1,84 @@
+<p align="center">
+  <img src="docs/timeora.png" width="100%" alt="Timeora — Zone Converter &amp; World Clock. Your Time, Your World.">
+</p>
+
+<p align="center">
+  <strong>Android 8+ &nbsp; · &nbsp; iPhone with iOS 16+ &nbsp; · &nbsp; 16 languages &nbsp; · &nbsp; Offline search</strong>
+</p>
+
+<p align="center">
+  <a href="#compare-cities">Compare cities</a> &nbsp; · &nbsp;
+  <a href="#platforms">Platforms</a> &nbsp; · &nbsp;
+  <a href="docs/guide.md">User guide</a> &nbsp; · &nbsp;
+  <a href="#build-and-test">Build and test</a> &nbsp; · &nbsp;
+  <a href="#data-and-privacy">Data and privacy</a>
+</p>
+
 # Timeora
 
-An offline Android world clock and zone converter. Open Timeora v1.0.2.apk on Android 8 or newer with an updated Android System WebView. No internet, contacts or calendar permission is requested. Location is optional. Select Your City offers phone time zone only, automatic approximate positioning, network location, GPS, or a manual city. GPS requests precise permission only when selected. Sharing and calendar actions open external apps only on request.
+Timeora is an offline world clock and time zone converter for Android and iPhone. Compare local times across more than five million places, find overlapping work hours, and share a meeting time everyone can read in their own time zone.
 
-## Moving to a new phone
+## Compare cities
 
-A fresh install has no saved places. Updates preserve existing places. Open Settings → Backup and Restore → Export Settings and Places. Store the JSON document privately. It contains place names, coordinates for saved cities, labels, order and display preferences. Use Import Backup on the destination phone. Review the preview before confirming replacement. The file is unencrypted and limited to 4 MiB. The device permission and current detected position are not transferred.
+**When can London, Dubai, and Tokyo meet?** Add the three cities, choose a date, and drag the daylight bar. Every clock moves together, including the date when a city crosses midnight.
 
-## Local suggestions
+<p align="center"><strong>January 15, 2026</strong><br>
+London &nbsp; <strong>08:00</strong> &nbsp; · &nbsp; Dubai &nbsp; <strong>12:00</strong> &nbsp; · &nbsp; Tokyo &nbsp; <strong>17:00</strong></p>
 
-The phone supplies the time zone. With permission, Android fused or network location supplies an approximate position. The offline grid uses up to 100 places per country or territory. It rejects positions older than ten minutes (one minute in GPS mode), accuracy worse than 20 km and matches beyond 45 km. This is an estimate. Select Your City lets you override it or resume automatic detection. The time zone alone cannot distinguish Abu Dhabi and Dubai. All other features work without location permission.
+- **Plan a call.** Search the next 48 hours in 15-minute steps using the same local work window for every city.
+- **Handle clock changes.** Choose between repeated hours when daylight saving ends. Timeora flags times skipped when clocks move forward.
+- **Organize your world.** Group places by team, family, or trip. Collapse a group without excluding its cities from meeting suggestions.
+- **Share the result.** Send a local-time summary, open a calendar draft, or share a comparison link with another Timeora user.
 
-## Groups
+## Platforms
 
-Open the grid beside + or Settings → Manage Groups. Choose New Group, enter a name and check the places to include. Each place belongs to one group or remains ungrouped. You can also tap a city and select Groups. Tap a group header to collapse or expand it. Collapse All and Expand All include ungrouped places. Use the three dots to rename a group, change membership, move it or delete it while keeping the cities. Turn off Show Groups for a flat list without losing the groups.
+**[Android](android/)** · Android 8 or later with an updated System WebView. The native app includes Focus and World home screen widgets.
 
-The app saves memberships, group order, visibility and individual fold states. Backups include those preferences. Older backups open as a flat list. Folding affects the display only. Hidden places are still included when sharing times or looking for a common meeting time.
+**[iPhone](ios/)** · Targets iOS 16 or later. The device build requires signing before installation. Physical-device testing is pending. Home screen widgets are currently available only on Android.
 
-## Using the clock
+Both platforms share the same clock interface, city catalog, and backup format. The [user guide](docs/guide.md) covers location options, custom places, sorting, and moving to another phone.
 
-- Tap + to find places by name, country or zone. Type 3pm or 15:00 to set that time in a saved city. Add a custom place with its region and zone when a settlement is missing.
-- Tap the time to open the Android clock and switch to numeric entry using the keyboard icon. Hold a city row above the slider, then drag to reorder. Dropping in a new position saves the visible order as manual. Slide the daylight bar to compare. Tap the city to change the reference, date, order or label and see the next scheduled offset change. Swipe left to confirm deletion. The first saved place remains the reference even when sorting by name.
-- The date button uses the reference city's date. Back to Now resumes live time. A skipped time is rejected. The time picker offers both offsets during a repeated hour. The slider keeps the current offset where possible.
-- Share local times, send a timeora://compare link, or open a calendar draft. The deep link requires Timeora and a client that supports custom links. Links contain the shared labels and coordinates. A shared slot uses the same local work hours across cities, in 15-minute steps for the next 48 hours, without holiday or weekday filters.
-- Add a Focus or World widget from Settings or your launcher. The widgets show live time for the first one or three saved cities. Version 1.0.2 supports Arabic, Simplified Chinese, English, French, German, Indonesian, Italian, Japanese, Korean, Portuguese, Russian, Spanish, Tajik, Turkish, Ukrainian and Uzbek. Language labels pair English and native names. Choose 12 or 24 hours from Settings → Time Format. Place names depend on available source names.
+## Build and test
 
-## Data and attribution
+Run the checks from the repository root with Node.js and Python 3. No package installation is required for these checks.
 
-Derived from [GeoNames](https://www.geonames.org/) under [Creative Commons Attribution 4.0](https://creativecommons.org/licenses/by/4.0/). The 2026-12-12 build filters populated places with a country code and timezone, excluding historical, abandoned and destroyed settlements. It rounds coordinates, selects a local, ASCII and available Arabic name, joins administrative labels and compresses prefix blocks. There are 5,173,601 records across 248 country and territory codes. Records may overlap or be incomplete. Country results highlight 15 places. Narrow city searches by spelling the name. Very short prefixes return a subset. Time Zones includes named entries with explicit offsets. PST, PDT and PT select the same America/Los_Angeles clock. Its abbreviation and offset change with the selected date. GST uses Asia/Dubai. CST has distinct Chinese and North American entries.
-
-Time conversion uses the installed WebView Intl database. Transition descriptions use Android java.time. Keep both updated since different versions can disagree. Zones unknown to the WebView are filtered. The sunrise and sunset gradient is an approximation, using the solar declination and equation of time. Custom places without coordinates have a plain track.
-
-## Build with PowerShell
-
-Use Python 3, JDK 17, Android SDK build tools 35.0.0 and platform 35 or 36. The default tool root is the sibling DevCache folder. Set DEV_CACHE to override it. Expected subdirectories are java-jvm/jdk17/<jdk>/bin and android/sdk. No Gradle or npm install is needed.
-
-```powershell
-node test.cjs
-node interface.test.cjs
-node backup.test.cjs
-python -B check_catalog.py
-python -B build.py
+```sh
+node tests/test.cjs
+node tests/interface.test.cjs
+node tests/backup.test.cjs
+python -B tests/check_catalog.py
 ```
 
-The build verifies the signature and writes Timeora v1.0.2.apk. Keep **signing/** private and back up both files securely. Losing them prevents in-place updates. The first build in a new clone generates a new identity if none is present. Increase versionCode for distribution updates. The APK and signing credentials are intentionally excluded from Git.
+<details>
+<summary><strong>Build Android on Windows</strong></summary>
 
-## Refresh the offline catalogue
-
-This is a maintainer update. It replaces generated assets. Start with a clean checkout. The full download and temporary sort database require several gigabytes of free space. Rebuild and distribute a signed app update afterward.
+Use JDK 17, Android SDK Build Tools 35.0.0, and platform 35 or 36. Set `DEV_CACHE` to the toolchain directory if it is outside the default sibling folder.
 
 ```powershell
-New-Item -ItemType Directory -Force Work-Space
-$env:TEMP=$env:TMP=(Resolve-Path Work-Space).Path
-curl.exe -fL https://download.geonames.org/export/dump/allCountries.zip -o Work-Space/world.zip
-curl.exe -fL https://download.geonames.org/export/dump/admin1CodesASCII.txt -o Work-Space/admin.txt
-python -B catalog.py --world
-python -B pack.py
-python -B nearby.py
-python -B check_catalog.py
-python -B build.py
+python -B android/build.py
 ```
 
-Run marketing.ps1 in PowerShell 7 on Windows to compose the four 1080 × 1920 English store images from the Android screenshots in Marketing/Screens.
+The build verifies the package signature. Keep your signing files private and backed up. A new key cannot update an installation signed with a different key.
 
-## Design and verification
+</details>
 
-The supplied Savvy Time screenshots guided the dark palette, action placement, daylight bars, modal sheet and layout. The 1080-pixel frames were compared against a 1080 × 2400 Android 14 emulator at 420 dpi. Craft Anything 0.7.0 android-package-show inspected the provided base package. Its manifest identified separate world and focus widgets. No original executable or bundled city data is distributed here.
+<details>
+<summary><strong>Package an iPhone build</strong></summary>
 
-Reference implementations reviewed include [Phil’s Time](https://github.com/philnash/time.philna.sh) for the reference city and shareable state, [Timeconverter](https://github.com/MiguVT/Timeconverter) for multilingual search and appearance, and [timezone-converter](https://github.com/mlocati/timezone-converter) for synchronized timestamp views. The app omits advertising, subscriptions, crash analytics and links to the reference publisher. No store listing or support address has been configured.
+In GitHub Actions, open [Timeora iPhone](.github/workflows/iphone.yml) and select **Run workflow**. The macOS job compiles a device binary and packages the shared assets. Download the artifact within one day. Sign the package for your device before installing it. Check your account’s included usage before running the job.
+
+</details>
+
+### Repository map
+
+- [Core](core/assets/) — clocks, conversion rules, multilingual interface, and offline search.
+- [Android](android/) — Java bridge, manifest, resources, widgets, and build script.
+- [iPhone](ios/) — Swift host, WebKit bridge, icons, and app metadata.
+- [Tests](tests/) — time calculations, interface behavior, backup validation, and catalog integrity.
+- [Tools](tools/) — city data preparation and Android artwork generation.
+
+## Data and privacy
+
+Timeora stores preferences and saved places on the device. Location is optional. You can select a city manually or use the phone’s time zone. Exported backups are unencrypted, and comparison links include city labels and coordinates. Share them only with people you trust.
+
+The offline catalog contains **5,173,601 places across 248 country and territory codes**. Timeora filters, rounds, indexes, and compresses [GeoNames](https://www.geonames.org/) data under [Creative Commons Attribution 4.0](https://creativecommons.org/licenses/by/4.0/). The data license applies to the geographic data. See the [catalog notes](docs/guide.md#data-and-attribution) for coverage and limitations.
