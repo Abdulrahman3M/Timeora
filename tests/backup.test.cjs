@@ -1,5 +1,5 @@
 const fs=require('node:fs'),vm=require('node:vm'),assert=require('node:assert/strict')
-const code=name=>fs.readFileSync('assets/'+name+'.js','utf8')
+const code=name=>fs.readFileSync(__dirname+'/../core/assets/'+name+'.js','utf8')
 const languages=vm.runInNewContext('('+code('app').match(/const languages=(.*)/)[1]+')')
 let exported,confirm,applied,alert
 const sandbox={languages,known:z=>{try{new Intl.DateTimeFormat('en',{timeZone:z});return true}catch{return false}},
@@ -36,7 +36,7 @@ if(process.argv[2]){
  console.log(prefs.cities.map(c=>c[0]).join(', '))
 }
 console.log('Backup round trip, validation and local suggestions passed')
-const {offset}=require('./assets/time.js')
+const {offset}=require('../core/assets/time.js')
 sandbox.normalize=s=>s.toLowerCase().replaceAll(' ','')
 sandbox.Native={...sandbox.Native,transition:(z,t)=>JSON.stringify([offset(t,z)>-480])}
 const pacific=sandbox.matchZones('pst')[0]

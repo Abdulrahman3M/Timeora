@@ -38,7 +38,7 @@ with open(w/'places.bin','wb') as out:
         emit(k,[r[1] for r in g])
     for c,g in itertools.groupby(db.execute("select c,v from t where c<>'' order by c,p desc"),lambda row:row[0]):
         emit('@'+c,[r[1] for r in itertools.islice(g,100)])
-Path('assets').mkdir(exist_ok=True)
-(w/'places.bin').replace('assets/places.bin')
-Path('assets/catalog.json').write_text(encode([count,sorted(countries),index]),encoding='utf8')
+Path('core/assets').mkdir(exist_ok=True)
+(w/'places.bin').replace('core/assets/places.bin')
+Path('core/assets/catalog.json').write_text(encode([count,sorted(countries),index]),encoding='utf8')
 print(count,len(countries),out.name)

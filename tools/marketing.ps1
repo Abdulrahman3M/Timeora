@@ -1,6 +1,6 @@
 # Compose English store artwork around unmodified Android captures.
 Add-Type -AssemblyName System.Drawing
-$root=Join-Path $PSScriptRoot 'Marketing'
+$root=Join-Path (Split-Path -Parent $PSScriptRoot) 'Marketing'
 $copy=@(
  @('World','One moment, worldwide','Slide the time in any city to compare them all.'),
  @('Search','Find your place','Search over five million places offline.'),

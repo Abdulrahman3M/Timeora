@@ -1,7 +1,7 @@
 """Validate packed blocks and multilingual city lookups without extracting them."""
 from pathlib import Path
 import gzip,json
-assets=Path('assets')
+assets=Path('core/assets')
 count,countries,index=json.loads((assets/'catalog.json').read_text(encoding='utf8'))
 files={p.name:p.open('rb') for p in assets.glob('geo*.bin')}
 def block(key):

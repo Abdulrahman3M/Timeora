@@ -435,7 +435,7 @@ function settings(){
   const i=handlers.push(fn)-1
   html+='<button class="item '+cls+'" data-id="'+i+'">'+icon(k)+'<span>'+esc(label)+'</span><em>'+esc(value)+'</em>›</button>'
  }
- row('grid',L('Home screen widgets','أدوات الشاشة الرئيسية'),()=>sheet('Timeora',[[L('First city','أول مدينة'),()=>Native.pin(true)],[L('First three cities','أول ثلاث مدن'),()=>Native.pin(false)]],L('Uses saved order and live time','حسب ترتيب الحفظ والوقت الفعلي')))
+ if(typeof Native.pin==='function')row('grid',L('Home screen widgets','أدوات الشاشة الرئيسية'),()=>sheet('Timeora',[[L('First city','أول مدينة'),()=>Native.pin(true)],[L('First three cities','أول ثلاث مدن'),()=>Native.pin(false)]],L('Uses saved order and live time','حسب ترتيب الحفظ والوقت الفعلي')))
  html+='<h3>'+L('Display','العرض')+'</h3>'
  const lang=L('Language','اللغة')
  row('lines',lang,()=>{

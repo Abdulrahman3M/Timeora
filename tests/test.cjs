@@ -1,5 +1,5 @@
 const assert=require('node:assert/strict')
-const {local,offset,resolveTime,difference,sunlight,overlap}=require('./assets/time.js')
+const {local,offset,resolveTime,difference,sunlight,overlap}=require('../core/assets/time.js')
 const t=Date.UTC(2026,11,12,12)
 for(const [zone,h,m=0] of [['Asia/Dubai',16],['Australia/Sydney',23],['America/New_York',7],['America/Chicago',6],['Asia/Kathmandu',17,45]]){
  assert.equal(local(t,zone),Date.UTC(2026,11,12,h,m))

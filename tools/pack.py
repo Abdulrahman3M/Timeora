@@ -2,7 +2,7 @@
 import json,gzip
 from pathlib import Path
 from collections import defaultdict
-p=Path('assets')
+p=Path('core/assets')
 n,c,index=json.loads((p/'catalog.json').read_text(encoding='utf8'))
 new={}
 part=0

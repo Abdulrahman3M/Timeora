@@ -1,8 +1,8 @@
 """Build and verify a signed Android APK using only the SDK and JDK 17."""
 from pathlib import Path
 import os, subprocess, secrets, zipfile
-root=Path(__file__).resolve().parent
-os.chdir(root)
+root=Path(__file__).resolve().parents[1]
+os.chdir(root/'android')
 cache=Path(os.environ.get('DEV_CACHE',root.parent/'DevCache'))
 sdk=cache/'android/sdk'
 tools=sdk/'build-tools/35.0.0'
@@ -17,7 +17,7 @@ def run(*args):
 def java(*args):
     run(jdk/'java.exe','-Djava.io.tmpdir='+str(w),*args)
 run(tools/'aapt2.exe','compile','--dir','res','-o',w/'res.zip')
-run(tools/'aapt2.exe','link','-I',jar,'--manifest','AndroidManifest.xml','--java',w/'gen','-A','assets','-0','bin','-o',w/'raw.apk',w/'res.zip')
+run(tools/'aapt2.exe','link','-I',jar,'--manifest','AndroidManifest.xml','--java',w/'gen','-A',root/'core/assets','-0','bin','-o',w/'raw.apk',w/'res.zip')
 run(jdk/'javac.exe','-encoding','UTF-8','-source','8','-target','8','-bootclasspath',str(jar)+os.pathsep+str(tools/'core-lambda-stubs.jar'),'-d',w/'classes','Main.java',*list((w/'gen').rglob('R.java')))
 java('-cp',tools/'lib/d8.jar','com.android.tools.r8.D8','--min-api','26','--lib',jar,'--output',w/'dex',*list((w/'classes').rglob('*.class')))
 with zipfile.ZipFile(w/'raw.apk','a') as z:z.write(w/'dex/classes.dex','classes.dex')

@@ -1,7 +1,7 @@
 """Build a compact grid for the offline approximate-city suggestions."""
 import json,gzip,math
 from pathlib import Path
-a=Path('assets')
+a=Path('core/assets')
 _,codes,idx=json.loads((a/'catalog.json').read_text(encoding='utf8'))
 grid={}
 byZone={}

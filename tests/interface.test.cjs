@@ -1,6 +1,6 @@
 const assert=require('node:assert/strict')
 const fs=require('node:fs'),vm=require('node:vm')
-const asset=name=>fs.readFileSync('assets/'+name+'.js','utf8')
+const asset=name=>fs.readFileSync(__dirname+'/../core/assets/'+name+'.js','utf8')
 const code=asset('app')
 const dict=vm.runInNewContext(asset('i18n')+';'+asset('locales')+';translations')
 for(const [key,strings] of Object.entries(dict)){
