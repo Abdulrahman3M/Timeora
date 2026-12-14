@@ -1,7 +1,7 @@
 # Local tool output and catalog preparation
 Work-Space/
-__pycache__/
 *.pyc
+__pycache__/
 core/assets/places.bin
 
 # Private signing material and device backups
@@ -18,13 +18,16 @@ signing/
 local.properties
 maps.properties
 
-# Android packages
+# Generated release artifacts
+*.ipa
 *.apk
 *.aab
 *.idsig
+Timeora v*.apk
+Timeora v*.ipa
 
-# iPhone packages and Xcode user settings
-*.ipa
+# Android packages
+# Xcode user settings
 Payload/
 DerivedData/
 *.xcuserstate
