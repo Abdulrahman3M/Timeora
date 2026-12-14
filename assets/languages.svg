@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="109" height="22" role="img" aria-label="Languages: 16">
+  <title>Languages: 16</title>
+  <clipPath id="edge"><rect width="109" height="22" rx="3"/></clipPath>
+  <g clip-path="url(#edge)">
+    <rect width="109" height="22" fill="#29394b"/>
+    <rect x="80" width="29" height="22" fill="#00766f"/>
+  </g>
+  <g fill="white" font-family="Verdana,Arial,sans-serif" font-size="12" text-anchor="middle">
+    <text x="40" y="15">Languages</text>
+    <text x="94.5" y="15">16</text>
+  </g>
+</svg>

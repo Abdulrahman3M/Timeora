@@ -3,7 +3,10 @@
 </p>
 
 <p align="center">
-  <img src="assets/feature_strip.svg" width="100%" alt="Android 8+ · iPhone with iOS 16+ · 16 languages · Offline search">
+  <img src="assets/android.svg" alt="Android 8+">
+  <img src="assets/iphone.svg" alt="iPhone iOS 16+">
+  <img src="assets/languages.svg" alt="16 languages">
+  <img src="assets/search.svg" alt="Offline search">
 </p>
 
 <p align="center">

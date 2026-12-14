@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="107" height="22" role="img" aria-label="Search: Offline">
+  <title>Search: Offline</title>
+  <clipPath id="edge"><rect width="107" height="22" rx="3"/></clipPath>
+  <g clip-path="url(#edge)">
+    <rect width="107" height="22" fill="#29394b"/>
+    <rect x="55" width="52" height="22" fill="#00766f"/>
+  </g>
+  <g fill="white" font-family="Verdana,Arial,sans-serif" font-size="12" text-anchor="middle">
+    <text x="27.5" y="15">Search</text>
+    <text x="81" y="15">Offline</text>
+  </g>
+</svg>

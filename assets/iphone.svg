@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="117" height="22" role="img" aria-label="iPhone: iOS 16+">
+  <title>iPhone: iOS 16+</title>
+  <clipPath id="edge"><rect width="117" height="22" rx="3"/></clipPath>
+  <g clip-path="url(#edge)">
+    <rect width="117" height="22" fill="#29394b"/>
+    <rect x="56" width="61" height="22" fill="#076eaa"/>
+  </g>
+  <g fill="white" font-family="Verdana,Arial,sans-serif" font-size="12" text-anchor="middle">
+    <text x="28" y="15">iPhone</text>
+    <text x="86.5" y="15">iOS 16+</text>
+  </g>
+</svg>
